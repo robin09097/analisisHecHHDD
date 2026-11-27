@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#07070F" />
+  <title>Análisis Facial y Emocional de Video</title>
+  <meta name="description" content="Herramienta interactiva de análisis facial y emocional segundo a segundo mediante fotogramas o videos." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: 'Montserrat', 'Poppins', system-ui, -apple-system, sans-serif;
+      color: #E4E4E7;
+      background-color: #0A0A0B;
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Montserrat', system-ui, sans-serif;
+      letter-spacing: -0.025em;
+    }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .ventana > summary { list-style: none; }
+    .ventana > summary::-webkit-details-marker { display: none; }
+    .ventana .chev { transition: transform .2s ease; }
+    .ventana[open] .chev { transform: rotate(180deg); }
+    .ventana[open] > summary { border-bottom: 1px solid #2C2C32; }
+
+    /* ===================== TEMA OSCURO (predominante: negro) ===================== */
+    :root { color-scheme: dark; }
+    ::selection { background: #2563EB; color: #fff; }
+    /* superficies */
+    body section.bg-white { background-color: #0F0F11; }
+    body .bg-white { background-color: #141416; }
+    body .bg-slate-50 { background-color: #1A1A1E; }
+    body .bg-slate-50\/50 { background-color: rgba(255,255,255,.03); }
+    body .bg-slate-100 { background-color: #1F1F24; }
+    body .bg-slate-200 { background-color: #2A2A30; }
+    body .bg-slate-200\/70 { background-color: rgba(255,255,255,.12); }
+    body .bg-\[\#F0F4F8\] { background-color: #0A0A0B; }
+    body .bg-\[\#F0F4F8\]\/40 { background-color: rgba(255,255,255,.02); }
+    body .bg-\[\#F0F4F8\]\/60 { background-color: rgba(255,255,255,.04); }
+    body .bg-\[\#F0F4F8\]\/70 { background-color: rgba(255,255,255,.03); }
+    body .bg-blue-50\/60 { background-color: rgba(var(--accent-rgb),.14); }
+    body .bg-blue-50\/90 { background-color: rgba(var(--accent-rgb),.18); }
+    body .bg-blue-100 { background-color: rgba(var(--accent-rgb),.20); }
+    body .bg-amber-50, body .bg-amber-50\/60, body .bg-amber-50\/80 { background-color: rgba(245,158,11,.10); }
+    body .bg-amber-100 { background-color: rgba(245,158,11,.18); }
+    body .bg-emerald-50\/60 { background-color: rgba(16,185,129,.10); }
+    body .bg-emerald-100 { background-color: rgba(16,185,129,.18); }
+    body .bg-red-50 { background-color: rgba(239,68,68,.10); }
+    body .bg-red-100 { background-color: rgba(239,68,68,.18); }
+    body .bg-\[\#1E2761\] { background-color: #3568E0; }
+    /* hover */
+    body .hover\:bg-slate-50:hover { background-color: #1F1F24; }
+    body .hover\:bg-slate-100:hover { background-color: #26262C; }
+    body .hover\:bg-slate-200:hover { background-color: #303038; }
+    body .hover\:bg-\[\#F0F4F8\]:hover, body .hover\:bg-\[\#F0F4F8\]\/50:hover, body .hover\:bg-\[\#F0F4F8\]\/70:hover { background-color: rgba(255,255,255,.06); }
+    body .hover\:bg-red-50:hover { background-color: rgba(239,68,68,.14); }
+    body .hover\:text-slate-800:hover, body .hover\:text-slate-900:hover { color: #FFFFFF; }
+    body .hover\:border-slate-300:hover { border-color: #4A4A52; }
+    /* bordes */
+    body .border-slate-100, body .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #232328; }
+    body .border-slate-200, body .border-slate-200\/80, body .border-slate-200\/90 { border-color: #2C2C32; }
+    body .border-slate-300 { border-color: #3A3A42; }
+    body .border-amber-200, body .border-amber-200\/90 { border-color: rgba(245,158,11,.35); }
+    body .border-emerald-200 { border-color: rgba(16,185,129,.35); }
+    body .border-red-200, body .border-red-200\/80 { border-color: rgba(239,68,68,.35); }
+    /* textos */
+    body .text-slate-900 { color: #F4F4F5; }
+    body .text-slate-800 { color: #E4E4E7; }
+    body .text-slate-700 { color: #D4D4D8; }
+    body .text-slate-600 { color: #A8A8B3; }
+    body .text-slate-500 { color: #8E8E99; }
+    body .text-slate-400 { color: #7C7C87; }
+    body .text-slate-300 { color: #52525B; }
+    body .text-\[\#1E2761\] { color: #8FB0FF; }
+    body .text-\[\#2563EB\], body .text-blue-600, body .text-blue-700 { color: var(--accent-text); }
+    body .text-\[\#D55E00\] { color: #FF8A3D; }
+    body .text-emerald-700 { color: #6EE7B7; }
+    body .text-emerald-900 { color: #A7F3D0; }
+    body .text-amber-700 { color: #FCD34D; }
+    body .text-amber-900 { color: #FDE68A; }
+    body .text-amber-950 { color: #FEF3C7; }
+    body .text-red-600 { color: #F87171; }
+    body .text-red-700 { color: #FCA5A5; }
+    /* botones de color: el texto blanco se conserva */
+    body .bg-red-600.text-white, body .bg-emerald-600.text-white { color: #fff; }
+    /* ---- acento dinámico (según la emoción predominante) ---- */
+    :root { --accent: rgb(37,99,235); --accent-rgb: 37,99,235; --accent-text: #7FA8FF; --accent-fg: #FFFFFF; }
+    body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:5; transition: background .8s ease;
+      background: radial-gradient(56rem 26rem at 88% -6%, rgba(var(--accent-rgb), .13), transparent 70%); }
+    body .bg-\[\#2563EB\] { background-color: var(--accent); transition: background-color .5s ease; }
+    body .bg-\[\#2563EB\].text-white, body .from-\[\#2563EB\].text-white { color: var(--accent-fg); }
+    body .border-\[\#2563EB\] { border-color: var(--accent); }
+    body .ring-\[\#2563EB\]\/20 { --tw-ring-color: rgba(var(--accent-rgb), .22); }
+    body .from-\[\#2563EB\] { --tw-gradient-from: var(--accent) var(--tw-gradient-from-position); --tw-gradient-to: rgba(var(--accent-rgb), 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    body .to-\[\#1D4ED8\] { --tw-gradient-to: rgba(var(--accent-rgb), .72) var(--tw-gradient-to-position); }
+    /* ---- marco y bordes que toman el color de la emoción ---- */
+    :root { --frame: 0; }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:45;
+      box-shadow: inset 0 0 0 calc(4px * var(--frame)) rgba(var(--accent-rgb), .9), inset 0 0 calc(110px * var(--frame)) rgba(var(--accent-rgb), .30);
+      transition: box-shadow .7s ease; }
+    #resultados .border-slate-200, #resultados .border-slate-200\/80, #resultados .border-slate-200\/90 {
+      border-color: rgba(var(--accent-rgb), .30); transition: border-color .6s ease; }
+    /* ---- animaciones ---- */
+    @keyframes fadeUp { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform:none; } }
+    @keyframes drawLine { to { stroke-dashoffset: 0; } }
+    #tabContentArea.tab-enter > div > * { animation: fadeUp .55s cubic-bezier(.2,.8,.2,1) both; }
+    #tabContentArea.tab-enter > div > *:nth-child(2) { animation-delay: .07s; }
+    #tabContentArea.tab-enter > div > *:nth-child(3) { animation-delay: .14s; }
+    #tabContentArea.tab-enter > div > *:nth-child(4) { animation-delay: .21s; }
+    #tabContentArea.tab-enter > div > *:nth-child(n+5) { animation-delay: .28s; }
+    .draw-in { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawLine 1.3s ease-out .15s forwards; }
+    #tabContentArea .shadow-sm { transition: transform .2s ease, box-shadow .2s ease; }
+    #tabContentArea .shadow-sm:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+    @media (prefers-reduced-motion: reduce) {
+      #tabContentArea.tab-enter > div > * { animation: none !important; }
+      .draw-in { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; }
+    }
+    /* barra de desplazamiento oscura */
+    * { scrollbar-color: #3A3A42 #0A0A0B; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* ===================== REFINAMIENTO DE DISEÑO ===================== */
+    :root { --line: #26262C; --surface-a: #18181C; --surface-b: #121215; --radius: 20px; }
+    body { font-size: 16px; line-height: 1.65; letter-spacing: -0.005em; }
+    body main h2 { letter-spacing: -0.03em; }
+
+    /* portada: resplandor del acento + rejilla sutil */
+    body #proposito { position: relative; overflow: hidden; padding-top: 4.5rem; padding-bottom: 3.5rem; border-bottom: 1px solid #1B1B20;
+      background:
+        radial-gradient(52rem 24rem at 10% -12%, rgba(var(--accent-rgb), .20), transparent 65%),
+        radial-gradient(40rem 22rem at 100% 0%, rgba(255,255,255,.04), transparent 70%),
+        linear-gradient(#111113, #0A0A0B); }
+    body #proposito::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      -webkit-mask-image: radial-gradient(ellipse 70% 80% at 25% 0%, #000 0%, transparent 72%);
+      mask-image: radial-gradient(ellipse 70% 80% at 25% 0%, #000 0%, transparent 72%); }
+    body #proposito > div { position: relative; }
+    body #proposito h1 { font-weight: 800; line-height: 1.04; letter-spacing: -0.04em;
+      background: linear-gradient(180deg, #FFFFFF 35%, #9AA6C4 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    body #proposito p { color: #A8A8B3; }
+    .eyebrow { display: inline-flex; align-items: center; gap: .55rem; padding: .38rem .8rem; margin-bottom: 1.4rem;
+      border: 1px solid rgba(var(--accent-rgb), .35); background: rgba(var(--accent-rgb), .10); border-radius: 999px;
+      font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-text); }
+    .eyebrow i { width: .4rem; height: .4rem; border-radius: 999px; background: var(--accent); box-shadow: 0 0 10px var(--accent); transition: background .5s ease, box-shadow .5s ease; }
+
+    /* tarjetas */
+    body .bg-white.rounded-2xl, body .bg-white.rounded-3xl {
+      background: linear-gradient(180deg, var(--surface-a), var(--surface-b));
+      border-color: var(--line); border-radius: var(--radius);
+      box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 14px 34px -18px rgba(0,0,0,.75); }
+    body .bg-white.rounded-xl { background: linear-gradient(180deg, var(--surface-a), var(--surface-b)); border-color: var(--line);
+      box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 10px 26px -16px rgba(0,0,0,.7); }
+
+    /* ventanas desplegables */
+    body .ventana { border-radius: var(--radius); transition: border-color .25s ease, box-shadow .25s ease; }
+    body .ventana:hover { border-color: rgba(var(--accent-rgb), .45); }
+    body .ventana[open] { border-color: rgba(var(--accent-rgb), .55);
+      box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .12), 0 24px 44px -24px rgba(0,0,0,.8); }
+    body .ventana > summary { padding: 1.15rem 1.4rem; }
+    body .ventana > summary > div { gap: 0; }
+    body .ventana .chev, body #helpArrow { display: inline-flex; align-items: center; justify-content: center;
+      width: 1.9rem; height: 1.9rem; font-size: .7rem; border-radius: 999px; background: rgba(255,255,255,.06); color: #A8A8B3; }
+    body .ventana[open] .chev { background: rgba(var(--accent-rgb), .22); color: var(--accent-text); }
+
+    /* zona de carga */
+    body #dropBox { border-radius: 24px; transition: box-shadow .25s ease, border-color .25s ease, background-color .25s ease; }
+    body #dropBox:hover { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .10), 0 24px 50px -28px rgba(var(--accent-rgb), .55); }
+
+    /* botones */
+    body button { transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease; }
+    body button:active { transform: scale(.97); }
+    body button.bg-\[\#2563EB\], body button[class*="from-[#2563EB]"] { box-shadow: 0 10px 26px -10px rgba(var(--accent-rgb), .75); }
+    body button.bg-\[\#2563EB\]:hover, body button[class*="from-[#2563EB]"]:hover { box-shadow: 0 14px 32px -10px rgba(var(--accent-rgb), .9); transform: translateY(-1px); }
+    :focus-visible { outline: 2px solid rgba(var(--accent-rgb), .9); outline-offset: 2px; }
+
+    /* barra de pestañas con efecto vidrio */
+    body #resultados .sticky { background: rgba(10,10,11,.78); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+      border-bottom: 1px solid var(--line); box-shadow: none; }
+    body .tab-btn { border-radius: 999px; padding: .55rem 1.05rem; letter-spacing: -0.01em; }
+    body .tab-btn:not(.bg-\[\#2563EB\]):hover { background: rgba(255,255,255,.07); }
+
+    /* tablas */
+    body table thead th { font-size: .68rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; color: #8E8E99; }
+    body table tbody tr { transition: background-color .15s ease; }
+    body table tbody tr:hover { background: rgba(255,255,255,.035); }
+    body code { border-radius: 8px; }
+
+    /* barra de desplazamiento */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #0A0A0B; }
+    ::-webkit-scrollbar-thumb { background: #2E2E35; border-radius: 999px; border: 2px solid #0A0A0B; }
+    ::-webkit-scrollbar-thumb:hover { background: #44444D; }
+
+    /* celular */
+    @media (max-width: 640px) {
+      body #proposito { padding-top: 2.5rem; padding-bottom: 2rem; }
+      body #proposito h1 { font-size: 2.15rem; }
+      body .ventana > summary { padding: 1rem 1.1rem; }
+      body #dropBox { padding: 1.5rem 1rem; }
+      body .tab-btn { padding: .5rem .85rem; }
+    }
+    /* ===================== PALETA VIVA (violeta · rosa · cian) ===================== */
+    :root { --surface-a: #1C1C40; --surface-b: #14142E; --line: #35356B; --c1: 99,102,241; --c2: 236,72,153; --c3: 34,211,238; }
+    body { background-color: #0B0B1E;
+      background-image:
+        radial-gradient(48rem 34rem at -8% 8%, rgba(var(--c1), .30), transparent 62%),
+        radial-gradient(44rem 30rem at 108% 22%, rgba(var(--c3), .20), transparent 62%),
+        radial-gradient(52rem 34rem at 55% 112%, rgba(var(--c2), .24), transparent 62%);
+      background-attachment: fixed; color: #ECECFA; }
+    ::selection { background: #A855F7; color: #fff; }
+
+    /* superficies con tinte violeta en vez de negro puro */
+    body section.bg-white { background-color: rgba(18,18,44,.55); }
+    body .bg-white { background-color: #17173A; }
+    body .bg-slate-50 { background-color: #1D1D44; }
+    body .bg-slate-100 { background-color: #24244E; }
+    body .bg-slate-200 { background-color: #30305E; }
+    body .bg-\[\#F0F4F8\] { background-color: transparent; }
+    body .bg-\[\#F0F4F8\]\/40 { background-color: rgba(var(--c1), .05); }
+    body .bg-\[\#F0F4F8\]\/60 { background-color: rgba(var(--c1), .08); }
+    body .bg-\[\#F0F4F8\]\/70 { background-color: rgba(var(--c1), .07); }
+    body .bg-slate-50\/50 { background-color: rgba(var(--c1), .07); }
+    body .border-slate-100, body .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #2A2A58; }
+    body .border-slate-200, body .border-slate-200\/80, body .border-slate-200\/90 { border-color: #36366E; }
+    body .border-slate-300 { border-color: #46468A; }
+    body .text-slate-900 { color: #FFFFFF; }
+    body .text-slate-800 { color: #F0F0FF; }
+    body .text-slate-700 { color: #DADAF2; }
+    body .text-slate-600 { color: #B9B9DC; }
+    body .text-slate-500 { color: #9C9CC6; }
+    body .hover\:bg-slate-50:hover { background-color: #25254F; }
+    body .hover\:bg-slate-100:hover { background-color: #2D2D5E; }
+
+    /* portada multicolor */
+    body #proposito { border-bottom: 1px solid #2A2A58;
+      background:
+        radial-gradient(46rem 22rem at 8% -10%, rgba(var(--c1), .42), transparent 65%),
+        radial-gradient(38rem 20rem at 62% -14%, rgba(var(--c2), .30), transparent 65%),
+        radial-gradient(40rem 22rem at 100% 10%, rgba(var(--c3), .28), transparent 65%),
+        linear-gradient(#0F0F2C, #0B0B1E); }
+    body #proposito h1 { background: linear-gradient(100deg, #FFFFFF 5%, #A5B4FC 38%, #F0ABFC 68%, #67E8F9 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    body #proposito p { color: #C4C4E6; }
+    .eyebrow { border-color: rgba(var(--c2), .45); background: linear-gradient(90deg, rgba(var(--c1), .22), rgba(var(--c2), .20)); color: #F5D0FE; }
+
+    /* tarjetas con filete de color arriba */
+    body .bg-white.rounded-2xl, body .bg-white.rounded-3xl {
+      background:
+        linear-gradient(90deg, rgb(var(--c1)), rgb(var(--c2)), rgb(var(--c3))) top / 100% 3px no-repeat,
+        linear-gradient(180deg, var(--surface-a), var(--surface-b));
+      border-color: var(--line);
+      box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 18px 40px -20px rgba(var(--c1), .45); }
+    body .bg-white.rounded-xl { background: linear-gradient(180deg, var(--surface-a), var(--surface-b)); border-color: var(--line);
+      box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 12px 28px -16px rgba(var(--c1), .4); }
+
+    /* cada ventana con su color */
+    body .ventana { --v: 99,102,241; box-shadow: inset 4px 0 0 rgb(var(--v)), 0 14px 34px -20px rgba(var(--v), .55); }
+    body .ventana:nth-of-type(5n+2) { --v: 236,72,153; }
+    body .ventana:nth-of-type(5n+3) { --v: 34,211,238; }
+    body .ventana:nth-of-type(5n+4) { --v: 251,191,36; }
+    body .ventana:nth-of-type(5n+5) { --v: 52,211,153; }
+    body .ventana:hover { border-color: rgba(var(--v), .6); }
+    body .ventana[open] { border-color: rgba(var(--v), .7);
+      box-shadow: inset 4px 0 0 rgb(var(--v)), 0 0 0 1px rgba(var(--v), .18), 0 26px 50px -24px rgba(var(--v), .6); }
+    body .ventana .chev, body #helpArrow { background: rgba(var(--v, 99,102,241), .22); color: rgb(var(--v, 165,180,252)); }
+    body .ventana[open] .chev { background: rgba(var(--v), .40); color: #fff; }
+    body .ventana > summary .text-lg, body .ventana > summary .font-black { color: #fff; }
+
+    /* pestañas y botones con degradado vivo */
+    body #resultados .sticky { background: rgba(11,11,30,.78); border-bottom: 1px solid var(--line); }
+    body .tab-btn.bg-\[\#2563EB\] { background-image: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #A855F7));
+      box-shadow: 0 8px 22px -8px rgba(var(--accent-rgb), .8); }
+    body .tab-btn:not(.bg-\[\#2563EB\]):hover { background: rgba(var(--c1), .20); }
+    body button.bg-\[\#2563EB\], body button[class*="from-[#2563EB]"] {
+      background-image: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #A855F7)); }
+    body table thead th { color: #A5A5D6; }
+    body table tbody tr:hover { background: rgba(var(--c1), .12); }
+    body #dropBox:hover { box-shadow: 0 0 0 4px rgba(var(--c2), .14), 0 26px 56px -28px rgba(var(--c1), .8); }
+    ::-webkit-scrollbar-track { background: #0B0B1E; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(#6366F1, #EC4899); border: 2px solid #0B0B1E; }
+    /* ===================== AJUSTE: fondo más negro ===================== */
+    :root { --surface-a: #15152E; --surface-b: #0E0E20; --line: #2B2B54; }
+    body { background-color: #07070F;
+      background-image:
+        radial-gradient(48rem 34rem at -8% 8%, rgba(var(--c1), .17), transparent 62%),
+        radial-gradient(44rem 30rem at 108% 22%, rgba(var(--c3), .11), transparent 62%),
+        radial-gradient(52rem 34rem at 55% 112%, rgba(var(--c2), .13), transparent 62%); }
+    body section.bg-white { background-color: rgba(12,12,28,.6); }
+    body .bg-white { background-color: #101024; }
+    body .bg-slate-50 { background-color: #151530; }
+    body .bg-slate-100 { background-color: #1A1A38; }
+    body .bg-slate-200 { background-color: #25254A; }
+    body .border-slate-100, body .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1F1F42; }
+    body .border-slate-200, body .border-slate-200\/80, body .border-slate-200\/90 { border-color: #2B2B54; }
+    body #proposito { border-bottom: 1px solid #1F1F42;
+      background:
+        radial-gradient(46rem 22rem at 8% -10%, rgba(var(--c1), .26), transparent 65%),
+        radial-gradient(38rem 20rem at 62% -14%, rgba(var(--c2), .18), transparent 65%),
+        radial-gradient(40rem 22rem at 100% 10%, rgba(var(--c3), .16), transparent 65%),
+        linear-gradient(#0A0A18, #07070F); }
+    body #resultados .sticky { background: rgba(7,7,15,.82); border-bottom: 1px solid var(--line); }
+    body .bg-white.rounded-2xl, body .bg-white.rounded-3xl { box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 18px 40px -22px rgba(var(--c1), .30); }
+    ::-webkit-scrollbar-track { background: #07070F; }
+    ::-webkit-scrollbar-thumb { border: 2px solid #07070F; }
+    /* ===================== AJUSTE: borde de emoción en sombreado (sin línea) ===================== */
+    body::before { box-shadow:
+        inset 0 0 calc(160px * var(--frame)) calc(10px * var(--frame)) rgba(var(--accent-rgb), .30),
+        inset 0 0 calc(70px * var(--frame)) rgba(var(--accent-rgb), .22);
+      transition: box-shadow .9s ease; }
+    :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  </style>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+  <main class="flex-1">
+    <!-- 1. Portada: título y descripción a la izquierda · ventanas a la derecha -->
+    <section id="proposito" class="pt-12 pb-10 border-b border-slate-200/80 bg-gradient-to-b from-[#141416] to-[#0A0A0B]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+          <!-- Izquierda: título y texto -->
+          <div class="lg:col-span-7 lg:pt-4">
+            <div class="eyebrow"><i></i>Análisis segundo a segundo</div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 mb-5">
+              Análisis facial y emocional de video
+            </h1>
+            <p class="text-[17px] text-slate-600 max-w-2xl leading-relaxed font-normal">
+              Esta herramienta analiza las expresiones del rostro en cualquier video segundo a segundo.
+              Descubre con precisión cuándo una persona sonríe, se sorprende, se pone seria o muestra preocupación,
+              traduciendo cada fotograma en métricas claras, gráficos interactivos y datos listos para descargar.
+            </p>
+            <p class="mt-5 text-[13px] text-slate-500 max-w-2xl leading-relaxed">
+              La herramienta estima <strong>expresiones faciales</strong>; no puede saber lo que la persona siente ni detectar mentiras.
+            </p>
+          </div>
+
+          <!-- Derecha: ventanas (solo título; se despliegan al hacer clic) -->
+          <div id="ventanas" class="lg:col-span-5 space-y-3">
+          <details class="ventana border border-slate-200/90 rounded-2xl bg-white shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 hover:bg-slate-50 transition-colors">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Funciona para</div>
+              </div>
+              <span class="chev text-slate-400 text-xl shrink-0">▼</span>
+            </summary>
+            <div class="p-5 sm:p-6">
+              <ul class="space-y-3 text-[15px] text-slate-700 leading-relaxed">
+              <li class="flex gap-3"><span><strong class="text-slate-900">Videos de tu computador</strong> en formato .mp4, .mov o .webm.</span></li>
+              <li class="flex gap-3"><span><strong class="text-slate-900">Videos de YouTube</strong>, capturando sus fotogramas con la extensión de Chrome.</span></li>
+              <li class="flex gap-3"><span><strong class="text-slate-900">Paquetes de fotogramas</strong> en .zip, con el segundo en el nombre de cada imagen.</span></li>
+              <li class="flex gap-3"><span><strong class="text-slate-900">Tablas de resultados</strong> en .csv, como las que genera el cuaderno de Colab.</span></li>
+            </ul>
+            </div>
+          </details>
+          <details class="ventana border border-slate-200/90 rounded-2xl bg-white shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 hover:bg-slate-50 transition-colors">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Sirve para</div>
+              </div>
+              <span class="chev text-slate-400 text-xl shrink-0">▼</span>
+            </summary>
+            <div class="p-5 sm:p-6">
+              <ul class="space-y-3 text-[15px] text-slate-700 leading-relaxed">
+              <li class="flex gap-3"><span><strong class="text-slate-900">Ver cómo cambia la expresión</strong> de una persona a lo largo del tiempo.</span></li>
+              <li class="flex gap-3"><span><strong class="text-slate-900">Revisar presentaciones, entrevistas, clases o discursos</strong> momento a momento.</span></li>
+              <li class="flex gap-3"><span><strong class="text-slate-900">Encontrar los momentos más intensos</strong> para ir a verlos directamente en el video.</span></li>
+              <li class="flex gap-3"><span><strong class="text-slate-900">Descargar los datos</strong> en CSV y un informe en HTML para tu trabajo o investigación.</span></li>
+            </ul>
+            </div>
+          </details>
+          <details id="extensionBox" class="ventana border border-slate-200/90 rounded-2xl bg-white shadow-sm overflow-hidden">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 hover:bg-slate-50 transition-colors">
+            <div class="flex items-center gap-4 min-w-0">
+              <div class="min-w-0">
+                <div class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Extensión</div>
+              </div>
+            </div>
+            <span class="chev text-slate-400 text-xl shrink-0">▼</span>
+          </summary>
+        <div class="p-6 sm:p-7">
+          <!-- Cabecera tarjeta YouTube -->
+          <div class="flex flex-col gap-5 pb-6 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-3 mb-2">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Video de YouTube</h2>
+              </div>
+              <p class="text-[16px] text-slate-600 leading-relaxed max-w-2xl font-normal">
+                YouTube no permite leer sus videos desde una página web. Para eso usamos una extensión de Chrome que se instala una sola vez.
+                <span class="font-semibold text-slate-800">Si ya tienes el video descargado en tu computadora, no necesitas la extensión</span> y puedes subirlo directamente abajo.
+              </p>
+            </div>
+
+            <button
+              id="btnDescargarExtension"
+              type="button"
+              class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl font-black text-sm sm:text-base transition-all shadow-md active:scale-95 self-start shrink-0 bg-gradient-to-r from-[#FF6B00] to-[#F59E0B] hover:from-[#e65c00] hover:to-[#d97706] text-white cursor-pointer"
+            >
+              <span>Descargar la extensión (.zip)</span>
+            </button>
+          </div>
+
+          <!-- 4 pasos -->
+          <div class="mt-8">
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 mb-4">
+              Instrucciones paso a paso para videos en YouTube (Solo la primera vez)
+            </h3>
+
+            <div class="grid grid-cols-1 gap-4">
+              <!-- Paso 1 -->
+              <div class="bg-[#F0F4F8]/60 border border-slate-200/90 rounded-2xl p-5 flex gap-4">
+                <div class="w-7 h-7 rounded-full bg-[#FF6B00] text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-sm">1</div>
+                <div class="min-w-0">
+                  <h4 class="text-[17px] font-black text-slate-900 mb-1.5 tracking-tight">Paso 1 · Descomprime el archivo</h4>
+                  <p class="text-[15px] text-slate-600 leading-relaxed">
+                    <strong>Windows:</strong> Haz clic derecho sobre <code class="bg-white px-1.5 py-0.5 rounded-md border border-slate-200 font-mono text-xs font-semibold text-slate-800">extension_fotogramas_youtube.zip</code> y elige <em>«Extraer todo...»</em>.
+                  </p>
+                  <p class="text-[15px] text-slate-600 leading-relaxed mt-1.5">
+                    <strong>Mac:</strong> Haz doble clic sobre el archivo para descomprimir la carpeta.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Paso 2 -->
+              <div class="bg-[#F0F4F8]/60 border border-slate-200/90 rounded-2xl p-5 flex gap-4">
+                <div class="w-7 h-7 rounded-full bg-[#FF6B00] text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-sm">2</div>
+                <div class="min-w-0 flex-1">
+                  <h4 class="text-[17px] font-black text-slate-900 mb-1.5 tracking-tight">Paso 2 · Actívala en Chrome</h4>
+                  <p class="text-[15px] text-slate-600 leading-relaxed mb-2.5">
+                    Abre una pestaña nueva en Chrome y pega esta dirección en la barra:
+                  </p>
+                  <div class="flex items-center gap-2 mb-2.5">
+                    <code class="bg-white px-3 py-1.5 rounded-xl border border-slate-200 font-mono text-xs text-slate-800 font-bold flex-1 truncate">chrome://extensions</code>
+                    <button
+                      id="btnCopiarUrl"
+                      type="button"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 transition-colors shrink-0 cursor-pointer"
+                    >
+                      Copiar dirección
+                    </button>
+                  </div>
+                  <p class="text-[14px] text-slate-600 leading-relaxed">
+                    Activa el interruptor <strong>«Modo de desarrollador»</strong> (arriba a la derecha), pulsa <strong>«Cargar descomprimida»</strong> y selecciona la carpeta extraída.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Paso 3 -->
+              <div class="bg-[#F0F4F8]/60 border border-slate-200/90 rounded-2xl p-5 flex gap-4">
+                <div class="w-7 h-7 rounded-full bg-[#FF6B00] text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-sm">3</div>
+                <div class="min-w-0">
+                  <h4 class="text-[17px] font-black text-slate-900 mb-1.5 tracking-tight">Paso 3 · Captura los fotogramas</h4>
+                  <p class="text-[15px] text-slate-600 leading-relaxed">
+                    Abre el video que quieres analizar en YouTube. Pulsa el ícono del rompecabezas en Chrome y abre la extensión.
+                  </p>
+                  <p class="text-[15px] text-slate-600 leading-relaxed mt-1.5">
+                    Configura el minuto de inicio, intervalo (ej. 1s por fotograma) y pulsa capturar. Se descargará el archivo <code class="bg-white px-1.5 py-0.5 rounded-md border border-slate-200 font-mono text-xs font-semibold text-slate-800">fotogramas.zip</code>.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Paso 4 -->
+              <div class="bg-[#F0F4F8]/60 border border-slate-200/90 rounded-2xl p-5 flex gap-4">
+                <div class="w-7 h-7 rounded-full bg-[#FF6B00] text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-sm">4</div>
+                <div class="min-w-0">
+                  <h4 class="text-[17px] font-black text-slate-900 mb-1.5 tracking-tight">Paso 4 · Súbelo aquí abajo</h4>
+                  <p class="text-[15px] text-slate-600 leading-relaxed">
+                    Arrastra el archivo <code class="bg-white px-1.5 py-0.5 rounded-md border border-slate-200 font-mono text-xs font-semibold text-slate-800">fotogramas.zip</code> a la zona de subida (o sube directamente un video en MP4/MOV/WebM).
+                  </p>
+                  <p class="text-[15px] text-slate-600 leading-relaxed mt-1.5">
+                    Cada fotograma lleva el segundo exacto (<code class="bg-white px-1.5 py-0.5 rounded-md border border-slate-200 font-mono text-xs font-semibold text-slate-800">f0001_t12.5.jpg</code>). La aplicación detectará los fotogramas y habilitará el análisis.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desplegable "¿Algo salió mal?" -->
+          <div class="mt-7 pt-5 border-t border-slate-100">
+            <button
+              id="btnToggleHelp"
+              type="button"
+              class="inline-flex items-center justify-between w-full text-sm font-bold text-slate-700 hover:text-slate-900 py-1 cursor-pointer"
+            >
+              <span>¿Algo salió mal? Soluciones a dudas y errores comunes</span>
+              <span id="helpArrow">▼</span>
+            </button>
+
+            <div id="helpContent" class="hidden mt-4 bg-[#F0F4F8] border border-slate-200 rounded-2xl p-5 space-y-3.5 text-[15px] text-slate-600 leading-relaxed">
+              <div>
+                <h5 class="font-bold text-slate-900 text-sm mb-0.5">• Error: «Manifest file is missing or unreadable»</h5>
+                <p>Asegúrate de haber seleccionado la carpeta interna donde están directamente los archivos (<code class="bg-white px-1.5 py-0.5 rounded font-mono text-xs border border-slate-200">manifest.json</code>, <code class="bg-white px-1.5 py-0.5 rounded font-mono text-xs border border-slate-200">popup.html</code>...) y no una carpeta contenedora vacía.</p>
+              </div>
+              <div>
+                <h5 class="font-bold text-slate-900 text-sm mb-0.5">• Mensaje: «Abre un video de YouTube en esta pestaña»</h5>
+                <p>La extensión solo captura cuando estás viendo una pestaña con un video individual de YouTube (ejemplo: <code class="bg-white px-1.5 py-0.5 rounded font-mono text-xs border border-slate-200">youtube.com/watch?v=...</code>), no desde la portada.</p>
+              </div>
+              <div>
+                <h5 class="font-bold text-slate-900 text-sm mb-0.5">• Las capturas descargadas salen negras o en blanco</h5>
+                <p>En Chrome ve a <em>Configuración → Sistema</em> y desactiva temporalmente <em>«Usar aceleración de gráficos cuando esté disponible»</em>, reinicia el navegador y repite la captura.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nota visible -->
+          <div class="mt-5 p-4 bg-amber-50/80 border border-amber-200/90 rounded-2xl flex items-center gap-3 text-sm text-amber-950 font-medium">
+            <span><strong>Nota importante:</strong> La extensión solo funciona en Chrome (también Edge y Brave) en computador, no en celular.</span>
+          </div>
+        </div>
+        </details>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Zona de Subida -->
+    <section id="subida" class="py-9 bg-[#F0F4F8]/70 border-b border-slate-200/80">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-7 sm:p-9 shadow-sm">
+          <div class="mb-6">
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Subir archivo y analizar</h2>
+            <p class="text-[16px] text-slate-600 mt-1 font-normal">
+              Si ya tienes el video descargado en tu equipo, súbelo aquí directamente sin necesidad de la extensión. También puedes subir paquetes de fotogramas (.zip) o tablas (.csv).
+            </p>
+          </div>
+
+          <!-- Aviso: videos de YouTube -->
+          <div class="mb-5 p-4 sm:p-5 bg-gradient-to-r from-red-500/10 to-orange-500/10 border border-red-200/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+              <p class="text-[14.5px] text-slate-700 leading-relaxed">
+                <strong class="text-slate-900">¿Quieres analizar un video de YouTube?</strong>
+                Existe una <strong>extensión de Chrome que saca los fotogramas</strong> del video por ti.
+                Descarga el <code class="bg-white px-1.5 py-0.5 rounded border border-red-200 font-mono text-xs font-semibold">.zip</code> con la extensión y súbelo aquí.
+              </p>
+            </div>
+            <button id="btnIrExtension" type="button"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-red-700 bg-white hover:bg-red-50 border border-red-200 transition-all shrink-0 active:scale-95 cursor-pointer">
+              <span>Ver cómo usar la extensión ↑</span>
+            </button>
+          </div>
+
+          <!-- Dropzone -->
+          <div
+            id="dropBox"
+            class="border-2 border-dashed border-slate-300 hover:border-[#2563EB] rounded-2xl p-8 sm:p-10 text-center cursor-pointer transition-all bg-[#F0F4F8]/40 hover:bg-[#F0F4F8]/70"
+          >
+            <input type="file" id="fileInput" accept=".zip,.csv,.txt,.mp4,.webm,.mov,.mkv,.avi,.m4v" class="hidden" />
+            <div class="text-[17px] font-black text-slate-900 mb-1 tracking-tight">
+              Arrastra aquí tu video (.mp4, .mov, .webm), fotogramas (.zip) o archivo (.csv)
+            </div>
+            <div class="text-[14px] text-slate-600 font-normal">
+              <span class="font-bold text-blue-700">¿Video ya descargado?</span> Súbelo directamente sin extensión · También compatible con .zip de fotogramas o reportes .csv
+            </div>
+          </div>
+
+          <!-- Archivo seleccionado -->
+          <div id="selectedFileCard" class="hidden p-5 bg-[#F0F4F8]/60 border border-slate-200 rounded-2xl flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="min-w-0">
+                <div id="selectedFileName" class="text-[16px] font-black text-slate-900 truncate tracking-tight">archivo</div>
+                <div id="selectedFileMeta" class="text-xs text-slate-600 font-mono mt-0.5 flex flex-wrap items-center gap-2"></div>
+              </div>
+            </div>
+            <button id="btnRemoveFile" type="button" class="text-xs font-bold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg hover:bg-slate-200 transition-colors shrink-0 cursor-pointer">
+              Cambiar archivo
+            </button>
+          </div>
+
+          <!-- Error -->
+          <div id="errorBox" class="hidden mt-5 p-4 bg-red-50 border border-red-200 rounded-2xl text-sm text-red-700 font-medium"></div>
+
+          <!-- Progreso -->
+          <div id="progressContainer" class="hidden mt-6 pt-5 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span id="progressText" class="font-bold text-[#2563EB]">Analizando...</span>
+              <span id="progressPct" class="font-mono font-bold text-slate-700">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="progressBar" class="h-full bg-gradient-to-r from-[#2563EB] to-[#06B6D4] transition-all duration-300 rounded-full" style="width: 10%"></div>
+            </div>
+          </div>
+
+          <!-- Acción principal -->
+          <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div id="statusHint" class="text-sm text-slate-500">
+              <span>Sube un archivo (.mp4, .mov, .zip o .csv) para habilitar el análisis.</span>
+            </div>
+            <button
+              id="btnStartAnalysis"
+              type="button"
+              disabled
+              class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl font-black text-sm sm:text-base transition-all shadow-md shrink-0 bg-slate-200 text-slate-400 cursor-not-allowed"
+            >
+              <span>Comenzar análisis</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Resultados: espera (visible hasta que termine el análisis) -->
+    <section id="resultadosVacio" class="py-9 bg-[#F0F4F8]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="pb-4 border-b border-slate-200">
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Resultados del análisis</h2>
+          <p class="text-sm text-slate-500 mt-1">Aquí aparecerán los resultados cuando termine el análisis de tu archivo.</p>
+        </div>
+        <div class="mt-5 border-2 border-dashed border-slate-200 rounded-3xl p-6 sm:p-8 bg-white/0">
+          <div class="flex items-center gap-3 mb-5 text-slate-500">
+            <p class="text-[15px] font-medium">Sube un video, un .zip o un .csv en la zona de arriba. Al terminar verás estas 7 vistas:</p>
+          </div>
+          <div id="resultadosVacioLista" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Resultados (se muestra tras analizar) -->
+    <section id="resultados" class="hidden py-9 bg-[#F0F4F8]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Resultados del análisis</h2>
+            <div id="activeFileMeta" class="text-xs text-slate-500 font-mono font-medium mt-0.5"></div>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
+            <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
+              Exportar CSV
+            </button>
+            <button id="btnExportHtml" type="button" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] rounded-xl transition-all shadow-md cursor-pointer">
+              Informe HTML
+            </button>
+            <button id="btnResetAnalysis" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer">
+              ↺ Reiniciar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selector de persona (solo si hay 2 o más personas en el video) -->
+      <div id="personSelector" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5"></div>
+      <div id="sensBox" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5"></div>
+
+      <!-- Barra de pestañas -->
+      <div class="w-full bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div id="tabsBar" class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto py-3 no-scrollbar"></div>
+        </div>
+      </div>
+
+      <!-- Vista activa -->
+      <div id="vista-resultado" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7">
+        <div id="activeViewBadge" class="mb-6 flex items-center justify-between bg-white border border-slate-200/90 rounded-2xl px-5 py-3 shadow-sm"></div>
+        <div id="tabContentArea"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de inspección de fotograma -->
+  <div id="frameModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div id="frameModalContent" class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES Y UTILIDADES
+    // =========================================================================
+    const EMOCIONES = ['Alegría', 'Sorpresa', 'Neutral', 'Tristeza', 'Miedo', 'Ira', 'Asco'];
+    const COLORES_EMOCIONES = {
+      'Alegría': '#F59E0B',
+      'Sorpresa': '#06B6D4',
+      'Neutral': '#64748B',
+      'Tristeza': '#2563EB',
+      'Miedo': '#9333EA',
+      'Ira': '#EF4444',
+      'Asco': '#10B981'
+    };
+
+    const DESCRIPCIONES_EMOCIONES = {
+      'Alegría': {
+        significado: 'Sonrisa, agrado, empatía o entusiasmo.',
+        accionFacial: 'Elevación de comisuras labiales y mejillas (AU12 + AU6).'
+      },
+      'Sorpresa': {
+        significado: 'Asombro, apertura de expectativa, revelación inesperada.',
+        accionFacial: 'Elevación de cejas, apertura ocular y relajación mandibular (AU1 + AU2 + AU5 + AU26).'
+      },
+      'Neutral': {
+        significado: 'Expresión basal, descanso o articulación lingüística.',
+        accionFacial: 'Músculos faciales en tono basal sin contracción emocional extrema.'
+      },
+      'Tristeza': {
+        significado: 'Pesar, nostalgia, preocupación profunda o empatía aflictiva.',
+        accionFacial: 'Descenso de comisuras labiales, cejas interiores elevadas (AU1 + AU4 + AU15).'
+      },
+      'Miedo': {
+        significado: 'Alerta, tensión defensiva o sobresalto.',
+        accionFacial: 'Tensión de párpados inferiores, labios estirados lateralmente (AU1 + AU2 + AU4 + AU20).'
+      },
+      'Ira': {
+        significado: 'Enfado, determinación vehemente o frustración.',
+        accionFacial: 'Cejas fruncidas hacia abajo, labios comprimidos (AU4 + AU7 + AU23).'
+      },
+      'Asco': {
+        significado: 'Rechazo, desaprobación o desagrado sensorial/moral.',
+        accionFacial: 'Fruncimiento nasal y elevación del labio superior (AU9 + AU10).'
+      }
+    };
+
+    const RESULT_TYPES = [
+      { id: 'resumen', title: 'Panel Resumen', badge: 'Métricas & Dona', shortDesc: '5 KPIs clave, gráfica de dona, barras de presencia media y franja temporal.' },
+      { id: 'evolucion', title: 'Evolución Temporal', badge: 'Series lineales', shortDesc: 'Curvas continuas de las 7 emociones a lo largo del tiempo con filtro y suavizado.' },
+      { id: 'tramos', title: 'Tramo a Tramo', badge: 'Heatmap & Barras', shortDesc: 'Mapa de calor por intervalos de tiempo y barras apiladas de dominancia.' },
+      { id: 'galeria', title: 'Momentos Clave y Galería', badge: 'Fotogramas pico', shortDesc: 'Galería visual con los fotogramas de mayor presencia para cada emoción.' },
+      { id: 'episodios', title: 'Momentos Intensos y Episodios', badge: 'Top 10 & Duración', shortDesc: 'Tablas de momentos de máxima intensidad y episodios continuos más largos.' },
+      { id: 'cambios', title: 'Cambios y Minuto a Minuto', badge: 'Matriz 7×7', shortDesc: 'Matriz de transición de cambios emocionales y tabla minuto a minuto.' },
+      { id: 'calidad', title: 'Calidad y Fiabilidad', badge: 'Confianza & FACS', shortDesc: 'Histograma de confianza del modelo, cobertura de rostros y lectura ética.' },
+      { id: 'personas', title: 'Comparar personas', badge: 'Lado a lado', shortDesc: 'Compara las emociones de cada persona detectada en el mismo video: tabla, barras y curvas.' },
+      { id: 'videos', title: 'Comparar videos', badge: 'Archivo 1 vs 2', shortDesc: 'Sube un segundo archivo y compáralo con el actual: tabla, barras y curvas superpuestas.' },
+    ];
+
+    document.getElementById('resultadosVacioLista').innerHTML = RESULT_TYPES.slice(0, 7).map(t => `
+      <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
+        <div class="text-[15px] font-black text-slate-800 leading-snug">${t.title}</div>
+        <div class="text-xs font-semibold text-[#2563EB] mt-1">${t.badge}</div>
+      </div>`).join('');
+
+    const PAT_ARCHIVO = /_t([\d.]+)\.(jpg|jpeg|png)$/i;
+
+    function mmss(segundos) {
+      const s = Math.max(0, Math.round(segundos));
+      const min = Math.floor(s / 60);
+      const seg = s % 60;
+      return `${min}:${seg < 10 ? '0' : ''}${seg}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    let selectedFile = null;
+    let currentDataset = null;
+    let activeTab = null;        // null = menú para elegir el tipo de resultado
+    let compareData = null;      // segundo archivo para «Comparar videos»
+    let cmpEmotion = 'Alegría';  // emoción mostrada en las curvas comparadas
+    let isAnalyzing = false;
+    let ocultarNeutral = true;   // oculta «Neutral» de gráficos y resúmenes (el cálculo no cambia)
+    const emosVis = () => ocultarNeutral ? EMOCIONES.filter(e => e !== 'Neutral') : EMOCIONES;
+    function predVis(k) {
+      if (ocultarNeutral && k.emocionSinNeutral) return { emo: k.emocionSinNeutral, pct: k.pctSinNeutral, sinN: true };
+      return { emo: k.emocionPredominante, pct: k.pctPredominante, sinN: false };
+    }
+    let sensNeutral = 25;        // % mínimo para que otra emoción le gane a «Neutral» en un fotograma (101 = desactivado)
+
+    // Estado por pestaña
+    let evoActiveEmotions = Object.fromEntries(EMOCIONES.map(e => [e, true]));
+    let evoWindowSize = 3;
+    let tramosInterval = 30;
+
+    // =========================================================================
+    // PARSEADORES (CSV, ZIP, VIDEO LOCAL)
+    // =========================================================================
+    async function parseCsvText(csvContent) {
+      const lines = csvContent.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+      if (lines.length < 2) throw new Error('El archivo CSV está vacío o no contiene suficientes filas.');
+
+      const headerLine = lines[0];
+      const separator = headerLine.includes(';') ? ';' : ',';
+      const headers = headerLine.split(separator).map(h => h.replace(/["']/g, '').trim());
+      const getIndex = (names) => {
+        for (const name of names) {
+          const idx = headers.findIndex(h => h.toLowerCase() === name.toLowerCase());
+          if (idx !== -1) return idx;
+        }
+        return -1;
+      };
+
+      const idxSegundo = getIndex(['segundo', 'second', 'time_sec', 't']);
+      const idxTiempo = getIndex(['tiempo', 'time', 'timestamp', 'minuto']);
+      const idxRostro = getIndex(['rostro_detectado', 'face_detected', 'cara', 'face']);
+      const idxDominante = getIndex(['emocion_dominante', 'dominant_emotion', 'emocion', 'emotion']);
+      const idxConfianza = getIndex(['confianza_pct', 'confidence', 'confianza']);
+
+      const emotionColMap = {
+        'Alegría': getIndex(['Alegría_pct', 'Alegria_pct', 'alegria', 'happy', 'happiness']),
+        'Sorpresa': getIndex(['Sorpresa_pct', 'sorpresa', 'surprise']),
+        'Neutral': getIndex(['Neutral_pct', 'neutral']),
+        'Tristeza': getIndex(['Tristeza_pct', 'tristeza', 'sad', 'sadness']),
+        'Miedo': getIndex(['Miedo_pct', 'miedo', 'fear']),
+        'Ira': getIndex(['Ira_pct', 'ira', 'angry', 'anger']),
+        'Asco': getIndex(['Asco_pct', 'asco', 'disgust'])
+      };
+
+      const frames = [];
+      for (let i = 1; i < lines.length; i++) {
+        const rowValues = lines[i].split(separator).map(v => v.replace(/["']/g, '').trim());
+        if (rowValues.length < 2) continue;
+
+        let segundo = idxSegundo !== -1 ? parseFloat(rowValues[idxSegundo]) : i - 1;
+        if (isNaN(segundo)) segundo = i - 1;
+
+        const tiempo = idxTiempo !== -1 && rowValues[idxTiempo] ? rowValues[idxTiempo] : mmss(segundo);
+        const rostroRaw = idxRostro !== -1 ? (rowValues[idxRostro] || '').toLowerCase() : 'si';
+        const rostro_detectado = (rostroRaw === 'no' || rostroRaw === 'false' || rostroRaw === '0') ? 'no' : 'si';
+
+        const dominanteRaw = idxDominante !== -1 ? rowValues[idxDominante] : '';
+        let dominante = '';
+        const norm = dominanteRaw.toLowerCase();
+        if (norm.includes('aleg') || norm.includes('happ')) dominante = 'Alegría';
+        else if (norm.includes('sorp') || norm.includes('surp')) dominante = 'Sorpresa';
+        else if (norm.includes('neut')) dominante = 'Neutral';
+        else if (norm.includes('trist') || norm.includes('sad')) dominante = 'Tristeza';
+        else if (norm.includes('mied') || norm.includes('fear')) dominante = 'Miedo';
+        else if (norm.includes('ira') || norm.includes('ang')) dominante = 'Ira';
+        else if (norm.includes('asco') || norm.includes('disg')) dominante = 'Asco';
+
+        const confRaw = idxConfianza !== -1 && rowValues[idxConfianza] ? parseFloat(rowValues[idxConfianza]) : null;
+        const rowObj = {
+          segundo,
+          tiempo,
+          rostro_detectado,
+          emocion_dominante: dominante,
+          confianza_pct: isNaN(confRaw) ? null : confRaw,
+          'Alegría_pct': null, 'Sorpresa_pct': null, 'Neutral_pct': null,
+          'Tristeza_pct': null, 'Miedo_pct': null, 'Ira_pct': null, 'Asco_pct': null,
+          filename: `f${String(i).padStart(4, '0')}_t${segundo.toFixed(1)}.jpg`
+        };
+
+        let bestVal = -1;
+        let computedDominant = 'Neutral';
+        for (const emo of EMOCIONES) {
+          const cIdx = emotionColMap[emo];
+          if (cIdx !== -1 && rowValues[cIdx]) {
+            const val = parseFloat(rowValues[cIdx]);
+            if (!isNaN(val)) {
+              rowObj[`${emo}_pct`] = val;
+              if (val > bestVal) { bestVal = val; computedDominant = emo; }
+            }
+          }
+        }
+        if (!rowObj.emocion_dominante && bestVal >= 0 && rostro_detectado === 'si') {
+          rowObj.emocion_dominante = computedDominant;
+          if (rowObj.confianza_pct === null) rowObj.confianza_pct = bestVal;
+        }
+        frames.push(rowObj);
+      }
+      return frames;
+    }
+
+    // -------------------------------------------------------------------------
+    // RECONOCIMIENTO FACIAL REAL (face-api.js, se ejecuta en tu navegador)
+    // Equivale al cuaderno de Colab: toma el rostro más grande de cada fotograma
+    // y estima las 7 expresiones. Si no hay rostro, el fotograma cuenta como «sin rostro».
+    // -------------------------------------------------------------------------
+    const FACE_MODEL_URLS = [
+      'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/',
+      'https://unpkg.com/@vladmandic/face-api@1.7.12/model/',
+      'https://vladmandic.github.io/face-api/model/'
+    ];
+    // Respaldos por si la librería principal no carga (red bloqueada, CDN caído...)
+    const FACE_LIB_URLS = [
+      'https://unpkg.com/@vladmandic/face-api@1.7.12/dist/face-api.js',
+      'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js'
+    ];
+    function loadScript(url) {
+      return new Promise((resolve, reject) => {
+        const el = document.createElement('script');
+        el.src = url; el.onload = resolve; el.onerror = () => reject(new Error('No se pudo cargar ' + url));
+        document.head.appendChild(el);
+      });
+    }
+    const EXPR_MAP = {
+      happy: 'Alegría', surprised: 'Sorpresa', neutral: 'Neutral',
+      sad: 'Tristeza', fearful: 'Miedo', angry: 'Ira', disgusted: 'Asco'
+    };
+    let faceModelsPromise = null;
+
+    function ensureFaceModels() {
+      if (faceModelsPromise) return faceModelsPromise;
+      faceModelsPromise = (async () => {
+        if (typeof faceapi === 'undefined') {
+          for (const u of FACE_LIB_URLS) {
+            try { await loadScript(u); if (typeof faceapi !== 'undefined') break; } catch (e) { console.warn(e.message); }
+          }
+        }
+        if (typeof faceapi === 'undefined') {
+          throw new Error('No se pudo cargar la librería de reconocimiento facial (face-api.js). Revisa tu conexión a internet y recarga la página.');
+        }
+        for (const url of FACE_MODEL_URLS) {
+          try {
+            await Promise.all([
+              faceapi.nets.tinyFaceDetector.loadFromUri(url),
+              faceapi.nets.faceLandmark68TinyNet.loadFromUri(url),
+              faceapi.nets.faceRecognitionNet.loadFromUri(url),
+              faceapi.nets.faceExpressionNet.loadFromUri(url)
+            ]);
+            return;
+          } catch (e) { console.warn('Modelo no disponible en', url, e); }
+        }
+        throw new Error('No se pudieron descargar los modelos de reconocimiento facial. Revisa tu conexión a internet y vuelve a intentarlo.');
+      })();
+      faceModelsPromise.catch(() => { faceModelsPromise = null; });
+      return faceModelsPromise;
+    }
+
+    // Detecta TODOS los rostros del fotograma. Por cada uno devuelve sus 7 emociones
+    // y un "descriptor" (huella numérica del rostro) para reconocer a la misma persona entre fotogramas.
+    async function analyzeFaces(source) {
+      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.4 });
+      const results = await faceapi.detectAllFaces(source, opts)
+        .withFaceLandmarks(true).withFaceExpressions().withFaceDescriptors();
+      return (results || []).map(r => {
+        const probs = {};
+        for (const [key, emo] of Object.entries(EXPR_MAP)) probs[emo] = (r.expressions[key] || 0) * 100;
+        let dom = 'Neutral', max = -1;
+        for (const emo of EMOCIONES) {
+          if (probs[emo] > max) { max = probs[emo]; dom = emo; }
+        }
+        const b = r.detection.box;
+        return {
+          box: { x: b.x, y: b.y, width: b.width, height: b.height },
+          score: r.detection.score, dom, max, probs, descriptor: r.descriptor
+        };
+      });
+    }
+
+    // Recorta una miniatura cuadrada del rostro para el selector de personas.
+    function cropFaceThumb(canvas, box) {
+      const side = Math.min(Math.max(box.width, box.height) * 1.7, canvas.width, canvas.height);
+      const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+      const sx = Math.min(Math.max(0, cx - side / 2), canvas.width - side);
+      const sy = Math.min(Math.max(0, cy - side / 2), canvas.height - side);
+      const c = document.createElement('canvas');
+      c.width = 96; c.height = 96;
+      c.getContext('2d').drawImage(canvas, sx, sy, side, side, 0, 0, 96, 96);
+      return c.toDataURL('image/jpeg', 0.8);
+    }
+
+    // Reconoce a cada persona a lo largo del video comparando las huellas faciales.
+    function createPersonTracker() {
+      const persons = [];
+      const MAX_DIST = 0.55;       // por debajo de esta distancia, es la misma persona
+      const dist = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); };
+      let nextId = 0;
+
+      function learn(person, face, canvas) {
+        person.n++;
+        const w = 1 / Math.min(person.n, 20);
+        for (let i = 0; i < person.centroid.length; i++) person.centroid[i] += (face.descriptor[i] - person.centroid[i]) * w;
+        const q = face.score * Math.max(face.box.width, face.box.height);
+        if (!person.thumb || q > person.thumbQ * 1.15) {
+          person.thumb = cropFaceThumb(canvas, face.box);
+          person.thumbQ = q;
+        }
+      }
+
+      return {
+        persons,
+        assign(faces, canvas) {
+          const pairs = [];
+          faces.forEach((f, fi) => persons.forEach((p, pi) => pairs.push({ fi, pi, d: dist(f.descriptor, p.centroid) })));
+          pairs.sort((x, y) => x.d - y.d);
+          const usedF = new Set(), usedP = new Set();
+          for (const { fi, pi, d } of pairs) {
+            if (d > MAX_DIST) break;
+            if (usedF.has(fi) || usedP.has(pi)) continue;     // una persona por rostro y viceversa
+            usedF.add(fi); usedP.add(pi);
+            faces[fi].personId = persons[pi].id;
+            learn(persons[pi], faces[fi], canvas);
+          }
+          faces.forEach((f, fi) => {
+            if (usedF.has(fi)) return;
+            const person = { id: nextId++, centroid: Float32Array.from(f.descriptor), n: 0, thumb: null, thumbQ: 0 };
+            persons.push(person);
+            f.personId = person.id;
+            learn(person, f, canvas);
+          });
+        }
+      };
+    }
+
+    function rawFrame(segundo, index, imageUrl, filename, faces) {
+      return {
+        segundo, index, imageUrl, filename,
+        faces: faces.map(f => ({ personId: f.personId, dom: f.dom, max: f.max, probs: f.probs, box: f.box }))
+      };
+    }
+
+    // Arma el dataset (todas las pestañas) solo con los datos de UNA persona.
+    function buildPersonDataset(raw, personId, filename) {
+      const frames = raw.frames.map(rf => {
+        const face = rf.faces.find(f => f.personId === personId);
+        return buildFrame(rf.segundo, rf.index, face || null, rf.imageUrl, rf.filename);
+      });
+      return processDataset(frames, filename);
+    }
+
+    // Decide qué personas mostrar y analiza por defecto a la que más aparece.
+    function finalizeMultiPerson(raw, filename) {
+      const total = raw.frames.length;
+      const counts = new Map();
+      raw.frames.forEach(rf => rf.faces.forEach(f => counts.set(f.personId, (counts.get(f.personId) || 0) + 1)));
+      if (counts.size === 0) {
+        throw new Error('No se detectó ningún rostro en los fotogramas analizados. Prueba con otro tramo del video, con un rostro más grande, de frente y bien iluminado.');
+      }
+      const maxCount = Math.max(...counts.values());
+      const minFrames = Math.min(maxCount, Math.max(2, Math.round(total * 0.03)));
+      const personas = raw.tracker.persons
+        .filter(p => (counts.get(p.id) || 0) >= minFrames)
+        .map(p => ({ id: p.id, thumb: p.thumb, frames: counts.get(p.id), pct: Math.round((100 * counts.get(p.id)) / total) }))
+        .sort((a, b) => b.frames - a.frames);
+      personas.forEach((p, i) => { p.label = `Persona ${i + 1}`; });
+      const ignorados = raw.tracker.persons.length - personas.length;
+      return applyPerson({ personas, raw, filename, ignorados }, personas[0].id);
+    }
+
+    function applyPerson(ctx, personId) {
+      const ds = buildPersonDataset(ctx.raw, personId, ctx.filename);
+      const p = ctx.personas.find(x => x.id === personId);
+      ds.personas = ctx.personas;
+      ds.personaId = personId;
+      ds.personaLabel = ctx.personas.length > 1 ? p.label : '';
+      ds.etiquetaArchivo = ctx.filename + (ds.personaLabel ? ` · ${ds.personaLabel}` : '');
+      ds.raw = ctx.raw;
+      ds.rawFilename = ctx.filename;
+      ds.ignorados = ctx.ignorados;
+      return ds;
+    }
+
+    // Elige la emoción dominante del fotograma. Si «Neutral» es la más alta pero otra emoción
+    // supera el umbral de sensibilidad, gana esa otra. También devuelve la emoción secundaria.
+    function resolveDominant(probs, sens) {
+      const ord = EMOCIONES.map(e => [e, probs[e] || 0]).sort((a, b) => b[1] - a[1]);
+      let dom = ord[0][0], max = ord[0][1];
+      if (dom === 'Neutral') {
+        const nn = ord.find(x => x[0] !== 'Neutral');
+        if (nn && nn[1] >= sens) { dom = nn[0]; max = nn[1]; }
+      }
+      const sec = ord.find(x => x[0] !== dom && x[1] >= 5);
+      return { dom, max, sec: sec ? sec[0] : '' };
+    }
+
+    function buildFrame(segundo, index, res, imageUrl, filename) {
+      const rd = res ? resolveDominant(res.probs, sensNeutral) : null;
+      const frame = {
+        segundo,
+        tiempo: mmss(segundo),
+        rostro_detectado: res ? 'si' : 'no',
+        emocion_dominante: rd ? rd.dom : '',
+        emocion_secundaria: rd ? rd.sec : '',
+        confianza_pct: rd ? Number(rd.max.toFixed(1)) : null,
+        filename: filename || `f${String(index).padStart(4, '0')}_t${segundo.toFixed(1)}.jpg`,
+        imageUrl
+      };
+      for (const emo of EMOCIONES) {
+        frame[`${emo}_pct`] = res ? Number(res.probs[emo].toFixed(1)) : null;
+      }
+      return frame;
+    }
+
+    function loadImageEl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('No se pudo leer una de las imágenes del .zip.'));
+        img.src = url;
+      });
+    }
+
+
+    async function extractFramesFromVideo(file, stepSeconds, onProgress) {
+      onProgress('Cargando modelo de reconocimiento facial (la primera vez puede tardar)...', 8);
+      await ensureFaceModels();
+
+      return new Promise((resolve, reject) => {
+        const video = document.createElement('video');
+        video.preload = 'auto';
+        video.muted = true;
+        video.playsInline = true;
+        const url = URL.createObjectURL(file);
+        video.src = url;
+
+        const seekTo = (target) => new Promise(resSeek => {
+          if (Math.abs(video.currentTime - target) < 0.01 && video.readyState >= 2) return resSeek();
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            video.removeEventListener('seeked', finish);
+            resSeek();
+          };
+          const timer = setTimeout(finish, 4000);
+          video.addEventListener('seeked', finish);
+          video.currentTime = target;
+        });
+
+        video.onloadedmetadata = async () => {
+          try {
+            const duration = Math.min(video.duration || 60, 600);
+            const totalFrames = Math.max(1, Math.floor(duration / stepSeconds) + 1);
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('No se pudo inicializar canvas para decodificar video.');
+
+            const maxDim = 640;
+            let w = video.videoWidth || 640;
+            let h = video.videoHeight || 360;
+            if (w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            canvas.width = w;
+            canvas.height = h;
+
+            const tracker = createPersonTracker();
+            const frames = [];
+            let index = 1;
+            for (let t = 0; t <= duration; t += stepSeconds) {
+              const pct = Math.min(92, 15 + Math.round((index / totalFrames) * 77));
+              onProgress(`Analizando rostros en fotograma ${index} de ${totalFrames} (${mmss(t)})...`, pct);
+              await seekTo(Math.min(t, Math.max(0, duration - 0.05)));
+              ctx.drawImage(video, 0, 0, w, h);
+              const frameDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+              const faces = await analyzeFaces(canvas);
+              tracker.assign(faces, canvas);
+              frames.push(rawFrame(t, index, frameDataUrl, `f${String(index).padStart(4, '0')}_t${t.toFixed(1)}.jpg`, faces));
+              index++;
+            }
+            URL.revokeObjectURL(url);
+            resolve({ frames, tracker });
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+        video.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('No se pudo decodificar el archivo de video. Verifica que sea un formato válido (.mp4, .webm, .mov).'));
+        };
+      });
+    }
+
+        async function parseUploadedFile(file, onProgress) {
+      const fileName = file.name;
+      const isVideo = /\.(mp4|webm|mov|mkv|avi|m4v)$/i.test(fileName);
+      const isZip = fileName.toLowerCase().endsWith('.zip');
+      const isCsv = fileName.toLowerCase().endsWith('.csv') || fileName.toLowerCase().endsWith('.txt');
+
+      if (isVideo) {
+        onProgress('Cargando y decodificando video local...', 20);
+        const raw = await extractFramesFromVideo(file, 1.0, onProgress);
+        onProgress('Calculando métricas y series emocionales...', 95);
+        return finalizeMultiPerson(raw, fileName);
+      }
+
+      if (isCsv) {
+        onProgress('Leyendo archivo de datos CSV...', 35);
+        const text = await file.text();
+        onProgress('Procesando fotogramas y series temporales...', 70);
+        const frames = await parseCsvText(text);
+        onProgress('Calculando matrices estadísticas...', 95);
+        return processDataset(frames, fileName);
+      }
+
+      if (isZip) {
+        onProgress('Descomprimiendo paquete ZIP...', 25);
+        const zip = await JSZip.loadAsync(file);
+        const files = Object.keys(zip.files);
+        const csvFile = files.find(f => f.endsWith('.csv') && !f.startsWith('__MACOSX'));
+        let frames = [];
+        const imageMap = {};
+
+        onProgress('Buscando fotogramas e imágenes extraídas...', 50);
+        for (const fName of files) {
+          if (fName.startsWith('__MACOSX') || zip.files[fName].dir) continue;
+          const base = fName.split('/').pop() || fName;
+          const match = PAT_ARCHIVO.exec(base);
+          if (match) {
+            const sec = parseFloat(match[1]);
+            try {
+              const blob = await zip.files[fName].async('blob');
+              imageMap[sec] = { url: URL.createObjectURL(blob), filename: base };
+            } catch (e) { console.warn('Error imagen', fName, e); }
+          }
+        }
+
+        if (csvFile) {
+          onProgress('Leyendo tabla de resultados CSV del ZIP...', 75);
+          const csvText = await zip.files[csvFile].async('text');
+          frames = await parseCsvText(csvText);
+        } else {
+          onProgress('Extrayendo fotogramas ordenados cronológicamente...', 75);
+          const sortedSecs = Object.keys(imageMap).map(Number).sort((a, b) => a - b);
+          if (sortedSecs.length === 0) {
+            throw new Error('El archivo .zip no contiene fotogramas con el formato requerido (ej: f0012_t11.0.jpg) ni un archivo .csv.');
+          }
+          onProgress('Cargando modelo de reconocimiento facial (la primera vez puede tardar)...', 78);
+          await ensureFaceModels();
+          const tracker = createPersonTracker();
+          const rawFrames = [];
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          for (let i = 0; i < sortedSecs.length; i++) {
+            const sec = sortedSecs[i];
+            onProgress(`Analizando rostros en fotograma ${i + 1} de ${sortedSecs.length} (${mmss(sec)})...`,
+              Math.min(94, 80 + Math.round(((i + 1) / sortedSecs.length) * 14)));
+            const img = await loadImageEl(imageMap[sec].url);
+            let w = img.naturalWidth || 640, h = img.naturalHeight || 360;
+            if (w > 640) { h = Math.round((h * 640) / w); w = 640; }
+            canvas.width = w; canvas.height = h;
+            ctx.drawImage(img, 0, 0, w, h);
+            const faces = await analyzeFaces(canvas);
+            tracker.assign(faces, canvas);
+            rawFrames.push(rawFrame(sec, i + 1, imageMap[sec].url, imageMap[sec].filename, faces));
+          }
+          onProgress('Generando tablero de análisis...', 95);
+          return finalizeMultiPerson({ frames: rawFrames, tracker }, fileName);
+        }
+
+        for (const f of frames) {
+          if (imageMap[f.segundo]) {
+            f.imageUrl = imageMap[f.segundo].url;
+            f.filename = imageMap[f.segundo].filename;
+          }
+        }
+        onProgress('Generando tablero de análisis...', 95);
+        return processDataset(frames, fileName);
+      }
+
+      throw new Error('Formato no soportado. Sube un video (.mp4, .mov, .webm), un paquete .zip o un archivo .csv.');
+    }
+
+    // =========================================================================
+    // ANALÍTICA COMPLETA
+    // =========================================================================
+    function processDataset(frames, filename = 'resultados_emocional.csv', tramoSegundosCustom) {
+      if (!frames || frames.length === 0) throw new Error('No hay fotogramas para analizar');
+
+      const sortedFrames = [...frames].sort((a, b) => a.segundo - b.segundo);
+      const segundos = sortedFrames.map(f => f.segundo);
+      const t_ini = segundos[0];
+      const diffs = [];
+      for (let i = 1; i < segundos.length; i++) {
+        const diff = segundos[i] - segundos[i - 1];
+        if (diff > 0.001) diffs.push(diff);
+      }
+      diffs.sort((a, b) => a - b);
+      const paso = diffs.length > 0 ? diffs[Math.floor(diffs.length / 2)] : 1.0;
+      const t_fin = segundos[segundos.length - 1] + paso;
+      const caras = sortedFrames.filter(f => f.rostro_detectado === 'si');
+      if (caras.length === 0) {
+        throw new Error('No se detectó ningún rostro en los fotogramas analizados. Prueba con otro tramo del video, con un rostro más grande, de frente y bien iluminado.');
+      }
+      const tramoS = tramoSegundosCustom || Math.max(10, Math.round((t_fin - t_ini) / 10 / 10) * 10);
+
+      const countDominant = Object.fromEntries(EMOCIONES.map(e => [e, 0]));
+      const probSum = Object.fromEntries(EMOCIONES.map(e => [e, 0]));
+      const maxVal = Object.fromEntries(EMOCIONES.map(e => [e, 0]));
+
+      for (const f of sortedFrames) {
+        if (f.rostro_detectado === 'si' && f.emocion_dominante) {
+          countDominant[f.emocion_dominante] = (countDominant[f.emocion_dominante] || 0) + 1;
+        }
+        for (const emo of EMOCIONES) {
+          const p = f[`${emo}_pct`];
+          if (p !== null && !isNaN(p)) {
+            probSum[emo] += p;
+            if (p > maxVal[emo]) maxVal[emo] = p;
+          }
+        }
+      }
+
+      const numCaras = Math.max(1, caras.length);
+      const totalF = sortedFrames.length;
+      const summary = EMOCIONES.map(emo => {
+        const fotogramasDom = countDominant[emo] || 0;
+        const pctConRostro = (100 * fotogramasDom) / numCaras;
+        return {
+          emocion: emo,
+          fotogramasDominantes: fotogramasDom,
+          pctFotogramasConRostro: Number(pctConRostro.toFixed(1)),
+          segundosAprox: Math.round(fotogramasDom * paso),
+          probabilidadMedia: Number((totalF > 0 ? probSum[emo] / totalF : 0).toFixed(1)),
+          maximoAlcanzado: Number(maxVal[emo].toFixed(1)),
+          color: COLORES_EMOCIONES[emo]
+        };
+      }).sort((a, b) => b.pctFotogramasConRostro - a.pctFotogramasConRostro);
+
+      const topEmotion = summary[0]?.emocion || 'Neutral';
+      const pctTop = summary[0]?.pctFotogramasConRostro || 0;
+      const segTop = summary[0]?.segundosAprox || 0;
+      const topNN = summary.find(x => x.emocion !== 'Neutral' && x.fotogramasDominantes > 0);
+
+      const noNeutral = EMOCIONES.filter(e => e !== 'Neutral');
+      const momentosList = [];
+      for (const c of caras) {
+        let bestVal = -1, bestEmo = 'Alegría';
+        for (const emo of noNeutral) {
+          const v = c[`${emo}_pct`];
+          if (v !== null && v > bestVal) { bestVal = v; bestEmo = emo; }
+        }
+        if (bestVal > 0) {
+          momentosList.push({
+            tiempo: c.tiempo, segundo: c.segundo, emocion: bestEmo,
+            intensidad: Number(bestVal.toFixed(1)), imageUrl: c.imageUrl
+          });
+        }
+      }
+      momentosList.sort((a, b) => b.intensidad - a.intensidad);
+      const top10Momentos = momentosList.slice(0, 10);
+
+      let n_cambios = 0;
+      const matrizTotales = Object.fromEntries(EMOCIONES.map(e => [e, Object.fromEntries(EMOCIONES.map(x => [x, 0]))]));
+      for (let i = 1; i < caras.length; i++) {
+        const prev = caras[i - 1].emocion_dominante;
+        const curr = caras[i].emocion_dominante;
+        if (prev && curr && prev !== curr) {
+          n_cambios++;
+          matrizTotales[prev][curr] = (matrizTotales[prev][curr] || 0) + 1;
+        }
+      }
+
+      const eps = [];
+      let cur = null;
+      for (const r of sortedFrames) {
+        if (r.rostro_detectado !== 'si' || !r.emocion_dominante) { cur = null; continue; }
+        if (cur && cur.emo === r.emocion_dominante && r.segundo - cur.ult <= 1.6 * paso) {
+          cur.ult = r.segundo;
+          const target = eps[eps.length - 1];
+          target.ultSegundo = cur.ult;
+          target.hasta = mmss(cur.ult + paso);
+          target.duracionSegundos = Math.round(cur.ult - cur.ini + paso);
+        } else {
+          cur = { emo: r.emocion_dominante, ini: r.segundo, ult: r.segundo };
+          eps.push({
+            emocion: cur.emo, desde: mmss(cur.ini), hasta: mmss(cur.ult + paso),
+            duracionSegundos: Math.round(cur.ult - cur.ini + paso), iniSegundo: cur.ini, ultSegundo: cur.ult
+          });
+        }
+      }
+      const tablaEps = eps.filter(e => e.emocion !== 'Neutral').sort((a, b) => b.duracionSegundos - a.duracionSegundos).slice(0, 10);
+
+      const maxSegundo = sortedFrames[sortedFrames.length - 1].segundo;
+      const numTramos = Math.max(1, Math.ceil((maxSegundo + 0.1) / tramoS));
+      const tramos = [];
+      for (let tr = 0; tr < numTramos; tr++) {
+        const desde = tr * tramoS, hasta = (tr + 1) * tramoS;
+        const framesTramo = sortedFrames.filter(f => f.segundo >= desde && f.segundo < hasta);
+        const carasTramo = framesTramo.filter(f => f.rostro_detectado === 'si');
+        const medias = Object.fromEntries(EMOCIONES.map(e => [e, 0]));
+        const dominancia = Object.fromEntries(EMOCIONES.map(e => [e, 0]));
+
+        for (const f of framesTramo) {
+          for (const emo of EMOCIONES) {
+            const val = f[`${emo}_pct`];
+            if (val !== null && !isNaN(val)) medias[emo] += val;
+          }
+        }
+        for (const emo of EMOCIONES) {
+          medias[emo] = framesTramo.length > 0 ? Number((medias[emo] / framesTramo.length).toFixed(1)) : 0;
+        }
+        for (const c of carasTramo) {
+          if (c.emocion_dominante) dominancia[c.emocion_dominante] = (dominancia[c.emocion_dominante] || 0) + 1;
+        }
+        for (const emo of EMOCIONES) {
+          dominancia[emo] = carasTramo.length > 0 ? Number(((100 * dominancia[emo]) / carasTramo.length).toFixed(1)) : 0;
+        }
+        const cob = framesTramo.length > 0 ? Number(((100 * carasTramo.length) / framesTramo.length).toFixed(1)) : 0;
+        tramos.push({
+          etiqueta: mmss(desde), desdeSegundo: desde, hastaSegundo: hasta,
+          medias, dominancia, totalConRostro: carasTramo.length, totalFotogramas: framesTramo.length, coberturaPct: cob
+        });
+      }
+
+      const numMinutos = Math.max(1, Math.ceil((maxSegundo + 0.1) / 60));
+      const minutoAMinuto = [];
+      for (let m = 0; m < numMinutos; m++) {
+        const fMin = sortedFrames.filter(f => f.segundo >= m * 60 && f.segundo < (m + 1) * 60);
+        const cMin = fMin.filter(f => f.rostro_detectado === 'si');
+        if (cMin.length === 0) {
+          minutoAMinuto.push({ minuto: `${m}:00`, emocionDominante: 'sin rostro detectado', pctMinuto: null, fotogramasConRostroTexto: `0 de ${fMin.length}` });
+        } else {
+          const counts = {};
+          for (const c of cMin) if (c.emocion_dominante) counts[c.emocion_dominante] = (counts[c.emocion_dominante] || 0) + 1;
+          let topE = 'Neutral', maxC = 0;
+          for (const k in counts) if (counts[k] > maxC) { maxC = counts[k]; topE = k; }
+          minutoAMinuto.push({
+            minuto: `${m}:00`, emocionDominante: topE,
+            pctMinuto: Math.round((100 * maxC) / cMin.length),
+            fotogramasConRostroTexto: `${cMin.length} de ${fMin.length}`
+          });
+        }
+      }
+
+      const pctRostro = Number(((100 * caras.length) / sortedFrames.length).toFixed(1));
+      const confianzas = caras.map(c => c.confianza_pct).filter(v => v !== null && !isNaN(v));
+      const confianzaMedia = confianzas.length > 0 ? Number((confianzas.reduce((a, b) => a + b, 0) / confianzas.length).toFixed(1)) : 0;
+      const bajaConf = confianzas.filter(c => c < 50).length;
+      const bajaConfianzaPct = confianzas.length > 0 ? Number(((100 * bajaConf) / confianzas.length).toFixed(1)) : 0;
+      const binsCount = new Array(10).fill(0);
+      for (const c of confianzas) binsCount[Math.min(9, Math.floor(c / 10))]++;
+      const histogramaConfianza = binsCount.map((count, i) => ({
+        rango: `${i * 10}–${(i + 1) * 10}%`, count,
+        pct: confianzas.length > 0 ? Number(((100 * count) / confianzas.length).toFixed(1)) : 0
+      }));
+
+      const galeriaPicos = {};
+      for (const emo of EMOCIONES) {
+        let bestVal = -1, bestFrame = sortedFrames[0];
+        for (const f of sortedFrames) {
+          if (f.rostro_detectado === 'si') {
+            const val = f[`${emo}_pct`];
+            if (val !== null && val > bestVal) { bestVal = val; bestFrame = f; }
+          }
+        }
+        galeriaPicos[emo] = bestFrame;
+      }
+
+      const lecturaRapida = [];
+      lecturaRapida.push(`Predomina **${topEmotion}**: fue la emoción dominante en el **${pctTop.toFixed(0)} %** de los fotogramas con rostro (≈ ${segTop} s).`);
+      if (topEmotion === 'Neutral') {
+        lecturaRapida.push('«Neutral» suele dominar cuando alguien habla o presenta; lo más informativo está en las demás expresiones.');
+        if (topNN) lecturaRapida.push(`Sin contar neutral, la expresión que más aparece es **${topNN.emocion}**, en el **${topNN.pctFotogramasConRostro.toFixed(0)} %** de los fotogramas con rostro.`);
+      }
+      if (top10Momentos.length > 0) {
+        const m0 = top10Momentos[0];
+        lecturaRapida.push(`La expresión más marcada (sin contar neutral) fue **${m0.emocion}**, con **${m0.intensidad.toFixed(0)} %** en el minuto **${m0.tiempo}**.`);
+      }
+      if (tablaEps.length > 0) {
+        const e0 = tablaEps[0];
+        lecturaRapida.push(`El episodio más largo de una emoción distinta de neutral fue **${e0.emocion}**, de ${e0.desde} a ${e0.hasta} (${e0.duracionSegundos} s).`);
+      }
+      if (n_cambios > 0) lecturaRapida.push(`La expresión dominante cambió **${n_cambios}** veces entre fotogramas consecutivos con rostro.`);
+      lecturaRapida.push(`Se encontró un rostro en el **${pctRostro.toFixed(0)} %** de los fotogramas.` + (pctRostro < 60 ? ' Es una cobertura moderada: los resultados deben ponderarse con cautela.' : ''));
+      if (bajaConfianzaPct > 50) lecturaRapida.push('En más de la mitad de los fotogramas el modelo dudó (confianza menor a 50 %): toma los resultados como **orientativos**.');
+
+      return {
+        filename, totalFotogramas: sortedFrames.length, pasoSegundos: paso,
+        tiempoInicio: t_ini, tiempoFin: t_fin, frames: sortedFrames, summary,
+        kpis: {
+          totalFrames: sortedFrames.length, pctRostro, rostrosCount: caras.length,
+          emocionPredominante: topEmotion, pctPredominante: pctTop, segundosPredominante: segTop,
+          emocionSinNeutral: topNN ? topNN.emocion : '', pctSinNeutral: topNN ? topNN.pctFotogramasConRostro : 0,
+          pctNeutral: (summary.find(x => x.emocion === 'Neutral') || {}).pctFotogramasConRostro || 0,
+          cambiosEmocion: n_cambios, confianzaMedia
+        },
+        lecturaRapida, momentosIntensos: top10Momentos, episodios: tablaEps,
+        tramos, matrizTotales, minutoAMinuto,
+        calidad: { pctRostro, confianzaMedia, bajaConfianzaPct, histogramaConfianza },
+        galeriaPicos
+      };
+    }
+
+    // =========================================================================
+    // EXPORTACIONES CSV / HTML
+    // =========================================================================
+    // Guarda un archivo: en la página publicada usa la capacidad de descargas; si no existe, descarga directa.
+    async function guardarArchivo(nombre, blob) {
+      try {
+        const d = (window.claude && window.claude.use) ? await window.claude.use('downloads') : null;
+        if (d) { await d.save({ filename: nombre, data: blob }); return; }
+      } catch (e) { if (e && e.code === 'declined') return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = nombre;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function exportCsv(dataset) {
+      const headers = ['segundo', 'tiempo', 'rostro_detectado', 'emocion_dominante', 'confianza_pct', 'Alegría_pct', 'Sorpresa_pct', 'Neutral_pct', 'Tristeza_pct', 'Miedo_pct', 'Ira_pct', 'Asco_pct', 'emocion_secundaria'];
+      const rows = dataset.frames.map(f => [
+        f.segundo, `"${f.tiempo}"`, f.rostro_detectado, `"${f.emocion_dominante}"`,
+        f.confianza_pct ?? '', f['Alegría_pct'] ?? '', f['Sorpresa_pct'] ?? '', f['Neutral_pct'] ?? '',
+        f['Tristeza_pct'] ?? '', f['Miedo_pct'] ?? '', f['Ira_pct'] ?? '', f['Asco_pct'] ?? '',
+        `"${f.emocion_secundaria || ''}"`
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      await guardarArchivo(dataset.personaLabel ? `resultados_emocional_${dataset.personaLabel.toLowerCase().replace(/\s+/g, '_')}.csv` : 'resultados_emocional.csv', blob);
+    }
+
+    async function exportHtmlReport(dataset) {
+      const summaryRows = dataset.summary.map(s => `
+        <tr>
+          <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${s.color};margin-right:8px;"></span>${s.emocion}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;text-align:right;">${s.fotogramasDominantes}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:600;">${s.pctFotogramasConRostro}%</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;text-align:right;">${s.segundosAprox} s</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;text-align:right;">${s.probabilidadMedia}%</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;text-align:right;">${s.maximoAlcanzado}%</td>
+        </tr>`).join('');
+      const momentosRows = dataset.momentosIntensos.map((m, i) => `
+        <tr>
+          <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;">#${i + 1}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-family:monospace;">${m.tiempo}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;">${m.emocion}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#1E2761;">${m.intensidad}%</td>
+        </tr>`).join('');
+      const lecturaHtml = dataset.lecturaRapida.map(l => `<li style="margin:8px 0;color:#334155;">${l.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</li>`).join('');
+      const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe - ${escapeHtml(dataset.etiquetaArchivo || dataset.filename)}</title>
+        <style>body{font-family:system-ui,sans-serif;color:#1e293b;background:#f8fafc;margin:0;padding:24px}.container{max-width:1000px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:32px}h1{color:#1E2761;margin:0 0 6px}table{width:100%;border-collapse:collapse;font-size:13.5px}th{background:#1E2761;color:#fff;text-align:left;padding:10px 12px}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0}.kpi{background:#f1f5f9;border-radius:10px;padding:14px;text-align:center}.kpi-val{font-size:24px;font-weight:800;color:#1E2761}</style></head>
+        <body><div class="container"><h1>Informe de Análisis Facial y Emocional</h1><p>Archivo: <strong>${escapeHtml(dataset.etiquetaArchivo || dataset.filename)}</strong> · Fotogramas: ${dataset.totalFotogramas}</p>
+        <div class="kpis"><div class="kpi"><div>Fotogramas</div><div class="kpi-val">${dataset.kpis.totalFrames}</div></div><div class="kpi"><div>Rostro</div><div class="kpi-val">${dataset.kpis.pctRostro.toFixed(0)}%</div></div><div class="kpi"><div>Predomina</div><div class="kpi-val">${dataset.kpis.emocionPredominante}</div></div><div class="kpi"><div>Cambios</div><div class="kpi-val">${dataset.kpis.cambiosEmocion}</div></div><div class="kpi"><div>Confianza</div><div class="kpi-val">${dataset.kpis.confianzaMedia.toFixed(0)}%</div></div></div>
+        <h2>Lectura rápida</h2><ul>${lecturaHtml}</ul><h2>Resumen por emoción</h2><table><thead><tr><th>Emoción</th><th>Dom.</th><th>% Rostro</th><th>Seg.</th><th>Media</th><th>Máx</th></tr></thead><tbody>${summaryRows}</tbody></table>
+        <h2 style="margin-top:24px">Top 10 momentos intensos</h2><table><thead><tr><th>#</th><th>Tiempo</th><th>Emoción</th><th>Intensidad</th></tr></thead><tbody>${momentosRows}</tbody></table></div></body></html>`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+      await guardarArchivo(`informe_emocional_${dataset.filename.replace(/\.[^/.]+$/, '')}.html`, blob);
+    }
+
+    // =========================================================================
+    // REFERENCIAS DOM Y EVENTOS PRINCIPALES
+    // =========================================================================
+    const btnDescargarExtension = document.getElementById('btnDescargarExtension');
+    const btnCopiarUrl = document.getElementById('btnCopiarUrl');
+    const btnToggleHelp = document.getElementById('btnToggleHelp');
+    const helpContent = document.getElementById('helpContent');
+    const helpArrow = document.getElementById('helpArrow');
+
+    const dropBox = document.getElementById('dropBox');
+    const fileInput = document.getElementById('fileInput');
+    const selectedFileCard = document.getElementById('selectedFileCard');
+    const selectedFileName = document.getElementById('selectedFileName');
+    const selectedFileMeta = document.getElementById('selectedFileMeta');
+    const btnRemoveFile = document.getElementById('btnRemoveFile');
+    const errorBox = document.getElementById('errorBox');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const progressPct = document.getElementById('progressPct');
+    const statusHint = document.getElementById('statusHint');
+    const btnStartAnalysis = document.getElementById('btnStartAnalysis');
+
+    const resultadosSection = document.getElementById('resultados');
+    const activeFileMeta = document.getElementById('activeFileMeta');
+    const tabsBar = document.getElementById('tabsBar');
+    const activeViewBadge = document.getElementById('activeViewBadge');
+    const tabContentArea = document.getElementById('tabContentArea');
+
+    const frameModal = document.getElementById('frameModal');
+    const frameModalContent = document.getElementById('frameModalContent');
+
+    // 1. Descargar extensión ZIP (100% autónoma via JSZip)
+    btnDescargarExtension.addEventListener('click', async () => {
+      btnDescargarExtension.textContent = 'Generando ZIP...';
+      const zip = new JSZip();
+
+      zip.file("manifest.json", JSON.stringify({
+        manifest_version: 3,
+        name: "Fotogramas de YouTube para análisis emocional",
+        version: "1.0",
+        description: "Captura fotogramas de un video de YouTube a intervalos regulares y los descarga en un .zip.",
+        permissions: ["activeTab", "scripting"],
+        action: { default_title: "Capturar fotogramas", default_popup: "popup.html" }
+      }, null, 2));
+
+      zip.file("popup.html", `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+body{font:14px/1.4 system-ui,Arial,sans-serif;width:290px;margin:0;padding:14px;color:#1b2631}
+h1{font-size:15px;margin:0 0 10px;color:#1e2761}
+label{display:block;margin:10px 0 3px;font-size:12.5px;color:#5d6b78}
+input,select{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #d9dee4;border-radius:7px;font:inherit}
+button{margin-top:14px;width:100%;padding:9px;border:0;border-radius:8px;background:#1e2761;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#msg{color:#c0392b;margin-top:8px;font-size:12.5px;min-height:16px}
+small{display:block;margin-top:8px;color:#5d6b78;font-size:12px}
+</style></head><body>
+<h1>Fotogramas de YouTube</h1>
+<label for="inicio">Empezar en (minuto:segundo)</label>
+<input id="inicio" value="0:00" autocomplete="off">
+<label for="fin">Terminar en (vacío = hasta el final)</label>
+<input id="fin" placeholder="hasta el final" autocomplete="off">
+<label for="intervalo">Un fotograma cada…</label>
+<select id="intervalo"><option value="0.5">0,5 segundos</option><option value="1" selected>1 segundo</option><option value="2">2 segundos</option><option value="5">5 segundos</option></select>
+<label for="ancho">Ancho máximo de la imagen</label>
+<select id="ancho"><option value="640">640 px</option><option value="960" selected>960 px</option><option value="1280">1280 px</option></select>
+<button id="capturar">Capturar fotogramas</button>
+<div id="msg"></div>
+<small>Abre primero el video en una pestaña de YouTube. La captura se ve en una barra dentro de la página.</small>
+<script src="popup.js"><\/script>
+</body></html>`);
+
+      zip.file("popup.js", `const $ = id => document.getElementById(id);
+function aSegundos(v) {
+  const t = (v || "").trim().replace(",", ".");
+  if (!t) return null;
+  if (!/^\\d+(\\.\\d+)?(:\\d+(\\.\\d+)?){0,2}$/.test(t)) return NaN;
+  return t.split(":").reduce((a, x) => a * 60 + parseFloat(x), 0);
+}
+$("capturar").onclick = async () => {
+  const msg = $("msg");
+  msg.textContent = "";
+  const i = aSegundos($("inicio").value), f = aSegundos($("fin").value);
+  if (Number.isNaN(i) || Number.isNaN(f)) { msg.textContent = "Usa segundos (90) o minuto:segundo (1:30)."; return; }
+  if (f !== null && f <= (i || 0)) { msg.textContent = "El final debe ser posterior al inicio."; return; }
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab || !/^https:\\/\\/(www\\.|m\\.)?youtube\\.com\\//.test(tab.url || "")) {
+    msg.textContent = "Abre un video de YouTube en esta pestaña.";
+    return;
+  }
+  const params = { inicio: i || 0, fin: f, paso: parseFloat($("intervalo").value), ancho: parseInt($("ancho").value, 10) };
+  try {
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: p => { window.__ANALISIS_PARAMS = p; }, args: [params] });
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["zip.js", "capturar.js"] });
+    window.close();
+  } catch (e) {
+    msg.textContent = "No se pudo iniciar la captura: " + e.message;
+  }
+};`);
+
+      zip.file("zip.js", `// Crea un .zip sin compresión (suficiente para JPG). archivos = [{nombre, datos: Uint8Array}]
+function crearZip(archivos) {
+  const enc = new TextEncoder();
+  const tabla = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tabla[n] = c >>> 0; }
+  const crc32 = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = tabla[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const ahora = new Date();
+  const hora = (ahora.getHours() << 11) | (ahora.getMinutes() << 5) | (ahora.getSeconds() >> 1);
+  const fecha = ((ahora.getFullYear() - 1980) << 9) | ((ahora.getMonth() + 1) << 5) | ahora.getDate();
+  const partes = [], central = [];
+  let offset = 0;
+  for (const a of archivos) {
+    const nombre = enc.encode(a.nombre), crc = crc32(a.datos), tam = a.datos.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, hora, true); lh.setUint16(12, fecha, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, tam, true); lh.setUint32(22, tam, true); lh.setUint16(26, nombre.length, true); lh.setUint16(28, 0, true);
+    partes.push(new Uint8Array(lh.buffer), nombre, a.datos);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(12, hora, true); ch.setUint16(14, fecha, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, tam, true); ch.setUint32(24, tam, true); ch.setUint16(28, nombre.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), nombre);
+    offset += 30 + nombre.length + tam;
+  }
+  let tamCentral = 0;
+  for (const p of central) tamCentral += p.length;
+  const fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+  fin.setUint32(12, tamCentral, true); fin.setUint16(16, offset, true);
+  return new Blob([...partes, ...central, new Uint8Array(fin.buffer)], { type: "application/zip" });
+}
+if (typeof module !== "undefined") module.exports = { crearZip };`);
+
+      zip.file("capturar.js", `(async () => {
+  if (window.__capturando) { alert("Ya hay una captura en curso."); return; }
+  const P = window.__ANALISIS_PARAMS || { inicio: 0, fin: null, paso: 1, ancho: 960 };
+  const video = document.querySelector("video.html5-main-video") || document.querySelector("video");
+  if (!video) { alert("No encontré ningún video en esta página."); return; }
+  const player = document.getElementById("movie_player");
+  if (player && player.classList.contains("ad-showing")) { alert("Hay un anuncio reproduciéndose. Espera a que termine y vuelve a intentarlo."); return; }
+  if (!isFinite(video.duration) || video.duration <= 0) { alert("El video aún no está listo. Espera un momento e inténtalo otra vez."); return; }
+
+  const ini = Math.min(P.inicio || 0, video.duration);
+  const fin = Math.min(P.fin ?? video.duration, video.duration);
+  const n = Math.floor((fin - ini) / P.paso);
+  if (n < 1) { alert("El tramo elegido es demasiado corto para ese intervalo."); return; }
+
+  window.__capturando = true;
+  let cancelar = false;
+  const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+  const caja = document.createElement("div");
+  caja.style.cssText = "position:fixed;top:12px;right:12px;z-index:2147483647;background:#1e2761;color:#fff;padding:12px 14px;border-radius:10px;font:14px system-ui,Arial,sans-serif;width:270px;box-shadow:0 4px 18px rgba(0,0,0,.4)";
+  caja.innerHTML = '<b>Capturando fotogramas</b><div id="__txt" style="margin:6px 0">Preparando…</div><div style="height:8px;background:#fff3;border-radius:5px;overflow:hidden"><i id="__bar" style="display:block;height:100%;width:0;background:#e69f00"></i></div><button id="__stop" style="margin-top:10px;padding:5px 10px;border:0;border-radius:6px;cursor:pointer">Detener y descargar</button>';
+  document.body.appendChild(caja);
+  caja.querySelector("#__stop").onclick = () => { cancelar = true; };
+  const txt = caja.querySelector("#__txt"), bar = caja.querySelector("#__bar");
+
+  const estabaReproduciendo = !video.paused, tiempoOriginal = video.currentTime;
+  video.pause();
+
+  const buscar = t => new Promise(ok => {
+    const fin = () => { video.removeEventListener("seeked", fin); ok(); };
+    video.addEventListener("seeked", fin);
+    setTimeout(fin, 8000);
+    video.currentTime = t;
+  });
+  const esperarFotograma = () => new Promise(ok => {
+    const pausa = setTimeout(ok, 700);
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => { clearTimeout(pausa); ok(); });
+  });
+
+  const lienzo = document.createElement("canvas");
+  const escala = Math.min(1, P.ancho / video.videoWidth);
+  lienzo.width = Math.round(video.videoWidth * escala);
+  lienzo.height = Math.round(video.videoHeight * escala);
+  const g = lienzo.getContext("2d");
+
+  const archivos = [];
+  let error = null;
+  for (let k = 0; k < n && !cancelar; k++) {
+    const t = ini + k * P.paso;
+    await buscar(Math.min(t, video.duration - 0.05));
+    await esperarFotograma();
+    try {
+      g.drawImage(video, 0, 0, lienzo.width, lienzo.height);
+      const blob = await new Promise(ok => lienzo.toBlob(ok, "image/jpeg", 0.85));
+      if (!blob) throw new Error("No se pudo codificar la imagen.");
+      archivos.push({ nombre: "f" + String(k + 1).padStart(4, "0") + "_t" + t.toFixed(1) + ".jpg", datos: new Uint8Array(await blob.arrayBuffer()) });
+    } catch (e) { error = e; break; }
+    txt.textContent = "Fotograma " + (k + 1) + " de " + n + " · en el video: " + mmss(t);
+    bar.style.width = Math.round((k + 1) / n * 100) + "%";
+  }
+
+  video.currentTime = tiempoOriginal;
+  if (estabaReproduciendo) video.play();
+
+  if (!archivos.length) {
+    txt.textContent = error ? "No se pudo leer el video: " + error.message : "No se capturó ningún fotograma.";
+  } else {
+    const id = new URLSearchParams(location.search).get("v") || "video";
+    const url = URL.createObjectURL(crearZip(archivos));
+    const a = document.createElement("a");
+    a.href = url; a.download = "fotogramas_" + id + ".zip";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    txt.textContent = "Listo: " + archivos.length + " fotogramas descargados.";
+  }
+  caja.querySelector("#__stop").remove();
+  setTimeout(() => caja.remove(), 6000);
+  window.__capturando = false;
+})();`);
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      await guardarArchivo('extension_fotogramas_youtube.zip', blob);
+
+      btnDescargarExtension.innerHTML = '<span>✔ Descargada (volver a descargar)</span>';
+      btnDescargarExtension.className = 'inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl font-black text-sm sm:text-base transition-all shadow-md active:scale-95 shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer';
+    });
+
+    // 2. Copiar chrome://extensions
+    btnCopiarUrl.addEventListener('click', () => {
+      navigator.clipboard?.writeText('chrome://extensions');
+      btnCopiarUrl.textContent = '✔ ¡Copiado!';
+      setTimeout(() => { btnCopiarUrl.textContent = 'Copiar dirección'; }, 2500);
+    });
+
+    // Aviso de YouTube: abre el recuadro de la extensión y baja/sube hasta él
+    document.getElementById('btnIrExtension').addEventListener('click', () => {
+      const box = document.getElementById('extensionBox');
+      box.open = true;
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // 3. Ayuda desplegable
+    btnToggleHelp.addEventListener('click', () => {
+      const hidden = helpContent.classList.toggle('hidden');
+      helpArrow.textContent = hidden ? '▼' : '▲';
+    });
+
+    // 4. Drag & Drop y selección de archivos
+    dropBox.addEventListener('click', () => fileInput.click());
+    dropBox.addEventListener('dragover', (e) => { e.preventDefault(); dropBox.classList.add('border-[#2563EB]', 'bg-blue-50/60'); });
+    dropBox.addEventListener('dragleave', () => dropBox.classList.remove('border-[#2563EB]', 'bg-blue-50/60'));
+    dropBox.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropBox.classList.remove('border-[#2563EB]', 'bg-blue-50/60');
+      if (e.dataTransfer.files.length > 0) handleFileSelected(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) handleFileSelected(e.target.files[0]);
+    });
+
+    async function handleFileSelected(file) {
+      selectedFile = file;
+      errorBox.classList.add('hidden');
+      dropBox.classList.add('hidden');
+      selectedFileCard.classList.remove('hidden');
+      selectedFileName.textContent = file.name;
+
+      const isVideo = /\.(mp4|webm|mov|mkv|avi|m4v)$/i.test(file.name);
+      const isZip = file.name.toLowerCase().endsWith('.zip');
+
+      let badgeHtml = '';
+      if (isVideo) {
+        badgeHtml = '<span class="text-blue-700 font-bold bg-blue-100 px-2 py-0.5 rounded-md">Video local detectado · Listo para extraer fotogramas y analizar</span>';
+      } else if (isZip) {
+        badgeHtml = '<span class="text-blue-600 font-semibold">· Verificando fotogramas...</span>';
+        selectedFileMeta.innerHTML = `<span>${formatFileSize(file.size)}</span>${badgeHtml}`;
+        try {
+          const zip = await JSZip.loadAsync(file);
+          const count = Object.keys(zip.files).filter(name => !name.startsWith('__MACOSX') && /_t([\d.]+)\.(jpg|jpeg|png)$/i.test(name)).length;
+          badgeHtml = count > 0
+            ? `<span class="text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-md">✔ ${count} fotogramas detectados con marca de tiempo</span>`
+            : `<span class="text-amber-700 font-bold bg-amber-100 px-2 py-0.5 rounded-md">ZIP cargado · Listo para procesar</span>`;
+        } catch {
+          badgeHtml = '<span class="text-red-600 font-bold">Archivo ZIP inválido</span>';
+        }
+      } else {
+        badgeHtml = '<span class="text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-md">Tabla de resultados CSV · Lista para procesar</span>';
+      }
+
+      selectedFileMeta.innerHTML = `<span>${formatFileSize(file.size)}</span>${badgeHtml}`;
+      statusHint.innerHTML = '<span class="text-emerald-700 font-bold">✔ Archivo listo. Haz clic en «Comenzar análisis» para procesar los datos.</span>';
+      updateStartButton(true);
+    }
+
+    function updateStartButton(enabled) {
+      btnStartAnalysis.disabled = !enabled;
+      if (enabled) {
+        btnStartAnalysis.className = 'inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl font-black text-sm sm:text-base transition-all shadow-md shrink-0 bg-gradient-to-r from-[#FF6B00] to-[#F59E0B] hover:from-[#e65c00] hover:to-[#d97706] text-white cursor-pointer active:scale-95';
+      } else {
+        btnStartAnalysis.className = 'inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl font-black text-sm sm:text-base transition-all shadow-md shrink-0 bg-slate-200 text-slate-400 cursor-not-allowed';
+      }
+    }
+
+    btnRemoveFile.addEventListener('click', () => {
+      selectedFile = null;
+      fileInput.value = '';
+      selectedFileCard.classList.add('hidden');
+      dropBox.classList.remove('hidden');
+      errorBox.classList.add('hidden');
+      statusHint.innerHTML = '<span>Sube un archivo (.mp4, .mov, .zip o .csv) para habilitar el análisis.</span>';
+      updateStartButton(false);
+    });
+
+    // 5. Ejecutar Análisis
+    async function startAnalysis() {
+      if (!selectedFile || isAnalyzing) return;
+      isAnalyzing = true;
+      errorBox.classList.add('hidden');
+      progressContainer.classList.remove('hidden');
+      btnStartAnalysis.disabled = true;
+      btnStartAnalysis.innerHTML = '<span>Analizando expresiones...</span>';
+
+      try {
+        const parsed = await parseUploadedFile(selectedFile, (step, pct) => {
+          progressText.textContent = step;
+          progressPct.textContent = `${pct}%`;
+          progressBar.style.width = `${pct}%`;
+        });
+        progressText.textContent = '¡Análisis completado!';
+        progressPct.textContent = '100%';
+        progressBar.style.width = '100%';
+        currentDataset = parsed;
+        compareData = null;
+        activeTab = null;
+
+        setTimeout(() => {
+          progressContainer.classList.add('hidden');
+          resultadosSection.classList.remove('hidden');
+          document.getElementById('resultadosVacio').classList.add('hidden');
+          activeFileMeta.innerHTML = `${escapeHtml(currentDataset.filename)} <span class="mx-1.5 text-slate-300">/</span> ${currentDataset.totalFotogramas} fotogramas procesados`;
+          renderAllResultsUI();
+          resultadosSection.scrollIntoView({ behavior: 'smooth' });
+        }, 250);
+      } catch (err) {
+        errorBox.textContent = err.message || 'Error durante el análisis.';
+        errorBox.classList.remove('hidden');
+        progressContainer.classList.add('hidden');
+      } finally {
+        isAnalyzing = false;
+        btnStartAnalysis.innerHTML = '<span>Comenzar análisis</span>';
+        updateStartButton(Boolean(selectedFile));
+      }
+    }
+
+    btnStartAnalysis.addEventListener('click', startAnalysis);
+
+    // Botones barra resultados
+    document.getElementById('btnExportCsv').addEventListener('click', () => currentDataset && exportCsv(currentDataset));
+    document.getElementById('btnExportHtml').addEventListener('click', () => currentDataset && exportHtmlReport(currentDataset));
+    document.getElementById('btnResetAnalysis').addEventListener('click', () => {
+      currentDataset = null;
+      compareData = null;
+      activeTab = null;
+      applyAccent(null);
+      resultadosSection.classList.add('hidden');
+      document.getElementById('resultadosVacio').classList.remove('hidden');
+      btnRemoveFile.click();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // =========================================================================
+    // RENDERIZADO DE CATÁLOGO, PESTAÑAS Y VISTAS
+    // =========================================================================
+    // =========================================================================
+    // ACENTO DINÁMICO · ANIMACIONES · COMPARADORES
+    // =========================================================================
+    const ACENTOS = {
+      'Alegría':  ['250,204,21',  '#FACC15', '#111827'],
+      'Sorpresa': ['6,182,212',   '#22D3EE', '#04222A'],
+      'Neutral':  ['148,163,184', '#CBD5E1', '#0B1220'],
+      'Tristeza': ['47,111,230',  '#7FA8FF', '#FFFFFF'],
+      'Miedo':    ['168,85,247',  '#C084FC', '#FFFFFF'],
+      'Ira':      ['239,68,68',   '#F87171', '#FFFFFF'],
+      'Asco':     ['132,204,22',  '#A3E635', '#111827']
+    };
+    function applyAccent(emocion) {
+      const a = ACENTOS[emocion] || ['37,99,235', '#7FA8FF', '#FFFFFF'];
+      const st = document.documentElement.style;
+      st.setProperty('--accent', `rgb(${a[0]})`); st.setProperty('--accent-rgb', a[0]);
+      st.setProperty('--accent-text', a[1]); st.setProperty('--accent-fg', a[2]);
+      st.setProperty('--frame', ACENTOS[emocion] ? '1' : '0');
+    }
+
+    function visibleTypes() {
+      const multi = currentDataset && currentDataset.personas && currentDataset.personas.length > 1;
+      return RESULT_TYPES.filter(t => t.id !== 'personas' || multi);
+    }
+
+    // Animaciones al mostrar una pestaña: entrada, números que suben, barras que crecen y líneas que se dibujan.
+    function postRenderFx() {
+      tabContentArea.classList.remove('tab-enter'); void tabContentArea.offsetWidth; tabContentArea.classList.add('tab-enter');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      tabContentArea.querySelectorAll('.tabular-nums.font-black').forEach(el => {
+        const m = el.textContent.trim().match(/^(\d+(?:\.\d+)?)(\s*%|\s*s|)$/);
+        if (!m) return;
+        const end = parseFloat(m[1]), dec = (m[1].split('.')[1] || '').length, suf = m[2], t0 = performance.now();
+        const step = now => {
+          const k = Math.min(1, (now - t0) / 900);
+          el.textContent = (end * (1 - Math.pow(1 - k, 3))).toFixed(dec) + suf;
+          if (k < 1) requestAnimationFrame(step); else el.textContent = m[1] + suf;
+        };
+        requestAnimationFrame(step);
+      });
+      tabContentArea.querySelectorAll('[style*="width:"],[style*="height:"]').forEach(el => {
+        const prop = /width:\s*[\d.]+%/.test(el.getAttribute('style')) ? 'width' : /height:\s*[\d.]+%/.test(el.getAttribute('style')) ? 'height' : null;
+        if (!prop) return;
+        const target = el.style[prop];
+        el.style[prop] = '0%';
+        el.style.transition = `${prop} .9s cubic-bezier(.2,.8,.2,1)`;
+        requestAnimationFrame(() => requestAnimationFrame(() => { el.style[prop] = target; }));
+      });
+      tabContentArea.querySelectorAll('svg path[fill="none"]:not([stroke-dasharray]), svg polyline[fill="none"]:not([stroke-dasharray])').forEach(el => {
+        el.setAttribute('pathLength', '1'); el.classList.add('draw-in');
+      });
+    }
+
+    // ---- Comparador genérico (sirve para personas y para videos) ----
+    const CMP_COLORS = ['#60A5FA', '#F472B6', '#34D399', '#FBBF24', '#C084FC', '#F87171'];
+
+    function renderComparison(ents) {
+      const th = 'py-2 pr-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 text-left';
+      const td = 'py-3 pr-3 text-sm text-slate-700 tabular-nums';
+      const rows = ents.map((e, i) => {
+        const k = e.ds.kpis;
+        return `<tr class="border-t border-slate-100">
+          <td class="py-3 pr-3"><div class="flex items-center gap-2.5 min-w-0">
+            ${e.thumb ? `<img src="${e.thumb}" alt="" class="w-9 h-9 rounded-lg object-cover bg-slate-200 shrink-0">` : ''}
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${CMP_COLORS[i % 6]}"></span>
+            <span class="font-bold text-slate-900 truncate max-w-[210px]">${escapeHtml(e.label)}</span></div></td>
+          <td class="${td}"><span class="font-bold" style="color:${COLORES_EMOCIONES[predVis(k).emo]}">${predVis(k).emo}</span> · ${Number(predVis(k).pct).toFixed(0)} %</td>
+          <td class="${td}">${k.pctRostro.toFixed(0)} %</td>
+          <td class="${td}">${k.confianzaMedia.toFixed(0)} %</td>
+          <td class="${td}">${k.cambiosEmocion}</td></tr>`;
+      }).join('');
+
+      const val = (e, emo) => (e.ds.summary.find(x => x.emocion === emo) || {}).pctFotogramasConRostro || 0;
+      const maxV = Math.max(1, ...ents.flatMap(e => emosVis().map(emo => val(e, emo))));
+      const bars = emosVis().map(emo => `
+        <div class="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50">
+          <div class="flex items-center gap-2 mb-2.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${COLORES_EMOCIONES[emo]}"></span><span class="text-sm font-black text-slate-900">${emo}</span></div>
+          <div class="space-y-1.5">${ents.map((e, i) => `
+            <div class="flex items-center gap-2"><div class="flex-1 h-2.5 rounded-full bg-slate-200/70 overflow-hidden"><div class="h-full rounded-full" style="width:${(val(e, emo) / maxV * 100).toFixed(1)}%;background:${CMP_COLORS[i % 6]}"></div></div><span class="w-12 text-right text-xs font-mono text-slate-600">${val(e, emo).toFixed(0)} %</span></div>`).join('')}
+          </div></div>`).join('');
+
+      const W = 640, H = 190, px = 12, yOf = v => H - 12 - (v / 100) * (H - 28);
+      const paths = ents.map((e, i) => {
+        const f = e.ds.frames, n = Math.max(1, f.length - 1);
+        let d = '', pen = false;
+        f.forEach((fr, idx) => {
+          const v = fr[`${cmpEmotion}_pct`];
+          if (v === null || v === undefined) { pen = false; return; }
+          d += `${pen ? 'L' : 'M'}${(px + (idx / n) * (W - 2 * px)).toFixed(1)} ${yOf(v).toFixed(1)} `; pen = true;
+        });
+        return d ? `<path d="${d}" fill="none" stroke="${CMP_COLORS[i % 6]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+      }).join('');
+      const grid = [0, 25, 50, 75, 100].map(l => `<line x1="${px}" x2="${W - px}" y1="${yOf(l)}" y2="${yOf(l)}" stroke="#2C2C32" stroke-width="1"/><text x="${px}" y="${yOf(l) - 3}" font-size="9" fill="#7C7C87">${l}%</text>`).join('');
+      const chips = emosVis().map(emo => `<button type="button" data-cmpemo="${emo}" class="px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${emo === cmpEmotion ? 'text-white border-transparent' : 'text-slate-600 border-slate-200 hover:border-slate-300'}" style="${emo === cmpEmotion ? 'background:' + COLORES_EMOCIONES[emo] : ''}">${emo}</button>`).join('');
+      const legend = ents.map((e, i) => `<span class="inline-flex items-center gap-1.5 text-xs text-slate-600"><span class="w-3 h-1.5 rounded-full" style="background:${CMP_COLORS[i % 6]}"></span>${escapeHtml(e.label)}</span>`).join('');
+
+      return `
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm overflow-x-auto">
+          <h3 class="text-lg font-black text-slate-900 mb-3">Resumen comparado</h3>
+          <table class="w-full min-w-[560px]"><thead><tr><th class="${th}">Quién</th><th class="${th}">Emoción predominante</th><th class="${th}">Cobertura de rostro</th><th class="${th}">Confianza media</th><th class="${th}">Cambios de emoción</th></tr></thead><tbody>${rows}</tbody></table>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-lg font-black text-slate-900">Distribución de emociones</h3>
+          <p class="text-xs text-slate-500 mb-4">Porcentaje de fotogramas con rostro en los que domina cada emoción.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${bars}</div>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-lg font-black text-slate-900">Curvas superpuestas</h3>
+          <p class="text-xs text-slate-500 mb-3">Intensidad de una emoción a lo largo del video (0–100 % de su duración).</p>
+          <div class="flex flex-wrap gap-2 mb-3">${chips}</div>
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">${grid}${paths}</svg>
+          <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2">${legend}</div>
+        </div>`;
+    }
+
+    function bindCompare() {
+      tabContentArea.querySelectorAll('[data-cmpemo]').forEach(b => b.addEventListener('click', () => { cmpEmotion = b.dataset.cmpemo; renderActiveTab(); }));
+    }
+
+    // 4) Comparar personas del mismo video
+    function renderTabPersonas() {
+      const ds = currentDataset, raw = ds.raw;
+      raw.cache = raw.cache || {};
+      const ents = ds.personas.map(p => {
+        if (!raw.cache[p.id]) raw.cache[p.id] = buildPersonDataset(raw, p.id, ds.rawFilename);
+        return { label: p.label, thumb: p.thumb, ds: raw.cache[p.id] };
+      });
+      tabContentArea.innerHTML = `<div class="space-y-6">${renderComparison(ents)}</div>`;
+      bindCompare();
+    }
+
+    // 5) Comparar con un segundo archivo
+    function pickCompareFile() {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = '.zip,.csv,.txt,.mp4,.webm,.mov,.mkv,.avi,.m4v';
+      inp.onchange = async () => {
+        const f = inp.files[0]; if (!f) return;
+        const $ = id => document.getElementById(id);
+        if ($('cmpProg')) { $('cmpProg').classList.remove('hidden'); $('cmpErr').classList.add('hidden'); $('cmpPick').disabled = true; }
+        try {
+          const ds = await parseUploadedFile(f, (msg, pct) => {
+            if ($('cmpMsg')) { $('cmpMsg').textContent = msg; $('cmpBar').style.width = pct + '%'; }
+          });
+          compareData = { ds };
+        } catch (err) {
+          if ($('cmpErr')) {
+            $('cmpErr').textContent = err.message || 'No se pudo analizar el segundo archivo.';
+            $('cmpErr').classList.remove('hidden'); $('cmpProg').classList.add('hidden'); $('cmpPick').disabled = false;
+          }
+          return;
+        }
+        if (activeTab === 'videos') renderActiveTab();
+      };
+      inp.click();
+    }
+
+    function renderTabVideos() {
+      const A = currentDataset;
+      if (!compareData) {
+        tabContentArea.innerHTML = `
+          <div class="space-y-6"><div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-8 text-center">
+            <h3 class="text-xl font-black text-slate-900 mb-1">Compara con otro archivo</h3>
+            <p class="text-sm text-slate-600 max-w-lg mx-auto mb-5">Sube un segundo video, un .zip de fotogramas o un .csv y lo pondremos lado a lado con <strong>${escapeHtml(A.etiquetaArchivo || A.filename)}</strong>.</p>
+            <button id="cmpPick" type="button" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-[#2563EB] text-white cursor-pointer disabled:opacity-50">Elegir segundo archivo</button>
+            <div id="cmpProg" class="hidden mt-5 max-w-md mx-auto"><div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div id="cmpBar" class="h-full rounded-full bg-[#2563EB] transition-all" style="width:5%"></div></div><p id="cmpMsg" class="text-xs text-slate-500 mt-2"></p></div>
+            <p id="cmpErr" class="hidden mt-4 text-sm text-red-600"></p>
+          </div></div>`;
+        document.getElementById('cmpPick').addEventListener('click', pickCompareFile);
+        return;
+      }
+      const B = compareData.ds;
+      const personasB = B.personas && B.personas.length > 1 ? `
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500"><span class="font-semibold">Persona del archivo B:</span>
+          ${B.personas.map(p => `<button type="button" data-cmpperson="${p.id}" class="flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full border font-bold cursor-pointer ${p.id === B.personaId ? 'border-[#2563EB] text-[#2563EB]' : 'border-slate-200 text-slate-600'}"><img src="${p.thumb}" alt="" class="w-6 h-6 rounded-full object-cover">${p.label}</button>`).join('')}</div>` : '';
+      const ents = [
+        { label: 'A · ' + (A.etiquetaArchivo || A.filename), ds: A },
+        { label: 'B · ' + (B.etiquetaArchivo || B.filename), ds: B }
+      ];
+      tabContentArea.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-slate-600">El archivo A usa la persona elegida arriba. ${personasB}</p>
+            <div class="flex gap-2">
+              <button id="cmpPick" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Cambiar archivo B</button>
+              <button id="cmpClear" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer">Quitar comparación</button>
+            </div>
+          </div>
+          ${renderComparison(ents)}
+        </div>`;
+      document.getElementById('cmpPick').addEventListener('click', pickCompareFile);
+      document.getElementById('cmpClear').addEventListener('click', () => { compareData = null; renderActiveTab(); });
+      tabContentArea.querySelectorAll('[data-cmpperson]').forEach(b => b.addEventListener('click', () => {
+        compareData = { ds: applyPerson({ personas: B.personas, raw: B.raw, filename: B.rawFilename, ignorados: B.ignorados }, Number(b.dataset.cmpperson)) };
+        renderActiveTab();
+      }));
+      bindCompare();
+    }
+
+    function renderTabsBar() {
+      const todosActivo = activeTab === null;
+      tabsBar.innerHTML = `
+          <button type="button" data-tab="" class="tab-btn inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+            todosActivo ? 'bg-[#2563EB] text-white shadow-md' : 'text-slate-600 hover:text-slate-900 hover:bg-[#F0F4F8]'}">
+            <span>Todos los tipos</span>
+          </button>` + visibleTypes().map(t => {
+        const isActive = activeTab === t.id;
+        return `
+          <button
+            type="button"
+            data-tab="${t.id}"
+            class="tab-btn inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              isActive ? 'bg-[#2563EB] text-white shadow-md' : 'text-slate-600 hover:text-slate-900 hover:bg-[#F0F4F8]'
+            }"
+          >
+            <span>${t.title}</span>
+          </button>`;
+      }).join('');
+
+      tabsBar.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab || null;
+          renderAllResultsUI();
+        });
+      });
+    }
+
+    function renderPersonSelector() {
+      const box = document.getElementById('personSelector');
+      const ds = currentDataset;
+      if (!ds || !ds.personas || ds.personas.length < 2) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      box.classList.remove('hidden');
+      const raw = ds.raw; raw.cache = raw.cache || {};
+      const cards = ds.personas.map(p => {
+        if (!raw.cache[p.id]) raw.cache[p.id] = buildPersonDataset(raw, p.id, ds.rawFilename);
+        const emo = predVis(raw.cache[p.id].kpis).emo, col = COLORES_EMOCIONES[emo] || '#64748B';
+        const sel = p.id === ds.personaId;
+        return `
+          <button type="button" data-person="${p.id}" class="person-btn shrink-0 w-[136px] flex flex-col items-center gap-2 p-3 rounded-2xl border transition-all cursor-pointer ${
+            sel ? 'bg-blue-50/90 border-[#2563EB] shadow-md' : 'bg-white border-slate-200 hover:border-slate-300 hover:-translate-y-0.5'}">
+            <span class="relative block">
+              <img src="${p.thumb}" alt="${p.label}" class="w-20 h-20 rounded-full object-cover bg-slate-200 transition-all"
+                style="box-shadow: 0 0 0 3px ${sel ? col : 'transparent'}, 0 0 ${sel ? 24 : 0}px ${col}99" />
+              <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-black text-white whitespace-nowrap" style="background:${col}">${emo}</span>
+            </span>
+            <span class="mt-1 text-sm font-black ${sel ? 'text-[#2563EB]' : 'text-slate-900'}">${p.label}${sel ? ' ✓' : ''}</span>
+            <span class="text-[11px] text-slate-500 font-medium">${p.pct}% del video</span>
+          </button>`;
+      }).join('');
+      box.innerHTML = `
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="mb-3">
+            <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">Se detectaron ${ds.personas.length} personas</h3>
+            <p class="text-[13.5px] text-slate-600">Haz clic en una cara para ver su análisis. La página toma el color de su emoción predominante.</p>
+          </div>
+          <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2 pt-1">${cards}</div>
+          ${ds.ignorados > 0 ? `<p class="mt-1 text-[12px] text-slate-400">Se ignoraron ${ds.ignorados} rostro(s) que aparecieron muy pocas veces.</p>` : ''}
+        </div>`;
+      box.querySelectorAll('.person-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectPerson(Number(btn.dataset.person)));
+      });
+    }
+
+    const SENS_LEVELS = [
+      { v: 101, label: 'Estricta', hint: 'Gana neutral si es la más alta' },
+      { v: 25,  label: 'Equilibrada', hint: 'Otra emoción cuenta desde 25 %' },
+      { v: 12,  label: 'Sensible', hint: 'Otra emoción cuenta desde 12 %' }
+    ];
+
+    function renderSensitivity() {
+      const box = document.getElementById('sensBox');
+      const ds = currentDataset;
+      if (!ds) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      box.classList.remove('hidden');
+      const hasRaw = !!ds.raw;
+      box.innerHTML = `
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-8">
+          <div class="flex-1">
+            <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">Neutral</h3>
+            <p class="text-[13.5px] text-slate-600">El modelo marca neutral en casi toda cara en reposo y eso tapa el resto. Puedes ocultarlo de los gráficos y resúmenes${hasRaw ? ', y elegir desde qué porcentaje otra emoción le gana en un fotograma' : ''}. Los datos y el CSV no cambian.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-stretch">
+            <button type="button" id="toggleNeutral" class="px-4 py-2 rounded-xl text-left cursor-pointer border ${ocultarNeutral ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">
+              <span class="block text-sm font-black">Ocultar neutral: ${ocultarNeutral ? 'Sí' : 'No'}</span>
+              <span class="block text-[11px] font-medium opacity-80">${ocultarNeutral ? 'Se ve solo lo expresivo' : 'Se muestran las 7 emociones'}</span>
+            </button>
+            ${hasRaw ? SENS_LEVELS.map(l => `
+            <button type="button" data-sens="${l.v}" class="sens-btn px-4 py-2 rounded-xl text-left cursor-pointer border ${l.v === sensNeutral ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">
+              <span class="block text-sm font-black">${l.label}</span>
+              <span class="block text-[11px] font-medium opacity-80">${l.hint}</span>
+            </button>`).join('') : ''}
+          </div>
+        </div>`;
+      document.getElementById('toggleNeutral').addEventListener('click', () => {
+        ocultarNeutral = !ocultarNeutral;
+        renderAllResultsUI();
+      });
+      box.querySelectorAll('.sens-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = Number(btn.dataset.sens);
+          if (v === sensNeutral) return;
+          sensNeutral = v;
+          const cur = currentDataset;
+          cur.raw.cache = {};
+          currentDataset = applyPerson({ personas: cur.personas, raw: cur.raw, filename: cur.rawFilename, ignorados: cur.ignorados }, cur.personaId);
+          renderAllResultsUI();
+        });
+      });
+    }
+
+    function selectPerson(id) {
+      if (!currentDataset || !currentDataset.raw || id === currentDataset.personaId) return;
+      currentDataset = applyPerson({
+        personas: currentDataset.personas, raw: currentDataset.raw,
+        filename: currentDataset.rawFilename, ignorados: currentDataset.ignorados
+      }, id);
+      renderAllResultsUI();
+    }
+
+    function renderAllResultsUI() {
+      activeFileMeta.innerHTML = `${escapeHtml(currentDataset.etiquetaArchivo || currentDataset.filename)} <span class="mx-1.5 text-slate-300">/</span> ${currentDataset.totalFotogramas} fotogramas procesados`;
+      renderPersonSelector();
+      renderSensitivity();
+      if (activeTab && !visibleTypes().some(t => t.id === activeTab)) activeTab = null;
+      { const k = currentDataset.kpis, pv = predVis(k);
+        applyAccent(pv.sinN ? pv.emo : (k.emocionPredominante === 'Neutral' && k.emocionSinNeutral && k.pctSinNeutral >= 8 ? k.emocionSinNeutral : k.emocionPredominante)); }
+      renderTabsBar();
+      const meta = RESULT_TYPES.find(t => t.id === activeTab);
+      activeViewBadge.classList.toggle('hidden', !meta);
+      if (meta) {
+        activeViewBadge.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Vista activa:</span>
+            <span class="text-sm font-black text-[#2563EB]">${meta.title}</span>
+          </div>
+          <span class="text-xs text-slate-500 font-medium hidden sm:inline">${meta.shortDesc}</span>`;
+      }
+      renderActiveTab();
+    }
+
+    function renderActiveTab() {
+      if (!currentDataset) return;
+      if (!activeTab) { renderMenuTipos(); postRenderFx(); return; }
+      if (activeTab === 'resumen') renderTabResumen();
+      else if (activeTab === 'evolucion') renderTabEvolucion();
+      else if (activeTab === 'tramos') renderTabTramos();
+      else if (activeTab === 'galeria') renderTabGaleria();
+      else if (activeTab === 'episodios') renderTabEpisodios();
+      else if (activeTab === 'cambios') renderTabCambios();
+      else if (activeTab === 'calidad') renderTabCalidad();
+      else if (activeTab === 'personas') renderTabPersonas();
+      else if (activeTab === 'videos') renderTabVideos();
+      postRenderFx();
+    }
+
+    // Menú: el usuario elige qué tipo de resultado quiere ver
+    function renderMenuTipos() {
+      const cards = visibleTypes().map(t => `
+        <button type="button" data-pick="${t.id}" class="group text-left p-5 rounded-2xl border border-slate-200/90 bg-white shadow-sm hover:border-[#2563EB] transition-all cursor-pointer flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <div class="min-w-0">
+              <div class="text-base font-black text-slate-900 leading-snug">${t.title}</div>
+              <div class="text-xs font-bold text-[#2563EB]">${t.badge}</div>
+            </div>
+          </div>
+          <p class="text-[13.5px] text-slate-600 leading-relaxed">${t.shortDesc}</p>
+          <span class="text-xs font-bold text-[#2563EB] mt-auto">Ver este resultado →</span>
+        </button>`).join('');
+      tabContentArea.innerHTML = `
+        <div class="space-y-6">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">¿Qué resultado quieres ver?</h3>
+            <p class="text-sm text-slate-600 mt-1">El análisis está listo. Elige un tipo de resultado; puedes cambiar de uno a otro cuando quieras con la barra de arriba.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>
+        </div>`;
+      tabContentArea.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+        activeTab = b.dataset.pick;
+        renderAllResultsUI();
+        document.getElementById('vista-resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+    }
+
+    // --- TAB 1: RESUMEN ---
+    function renderTabResumen() {
+      const { kpis, summary: summaryFull, frames, lecturaRapida, pasoSegundos, tiempoInicio, tiempoFin } = currentDataset;
+      const summary = ocultarNeutral ? summaryFull.filter(x => x.emocion !== 'Neutral') : summaryFull;
+      const pv = predVis(kpis);
+      const neutralInfo = summaryFull.find(x => x.emocion === 'Neutral');
+      const totalDom = Math.max(1, summary.reduce((s, item) => s + item.fotogramasDominantes, 0));
+      let acc = 0;
+      const slices = summary.filter(s => s.fotogramasDominantes > 0).map(s => {
+        const angle = (s.fotogramasDominantes / totalDom) * 360;
+        const startAngle = acc; acc += angle;
+        const p1 = startAngle / 360, p2 = acc / 360;
+        const x1 = Math.cos(2 * Math.PI * p1), y1 = Math.sin(2 * Math.PI * p1);
+        const x2 = Math.cos(2 * Math.PI * p2), y2 = Math.sin(2 * Math.PI * p2);
+        const largeArc = angle > 180 ? 1 : 0;
+        return `<path d="M ${x1} ${y1} A 1 1 0 ${largeArc} 1 ${x2} ${y2} L 0 0" fill="${s.color}" stroke="#141416" stroke-width="0.04"><title>${s.emocion}: ${s.pctFotogramasConRostro}%</title></path>`;
+      }).join('');
+
+      const maxProbMedia = Math.max(...summary.map(s => s.probabilidadMedia), 1);
+
+      tabContentArea.innerHTML = `
+        <div class="space-y-7">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm relative overflow-hidden">
+              <div class="h-1.5 w-full bg-[#2563EB] absolute top-0 left-0"></div>
+              <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Fotogramas analizados</div>
+              <div class="text-3xl sm:text-4xl font-black text-slate-900 tabular-nums">${kpis.totalFrames}</div>
+              <div class="text-xs text-slate-500 font-medium mt-1 truncate">1 cada ${pasoSegundos.toFixed(1)}s · ${mmss(tiempoInicio)}–${mmss(tiempoFin)}</div>
+            </div>
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm relative overflow-hidden">
+              <div class="h-1.5 w-full bg-[#06B6D4] absolute top-0 left-0"></div>
+              <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Rostro detectado</div>
+              <div class="text-3xl sm:text-4xl font-black text-slate-900 tabular-nums">${kpis.pctRostro.toFixed(0)} %</div>
+              <div class="text-xs text-slate-500 font-medium mt-1 truncate">${kpis.rostrosCount} de ${kpis.totalFrames} fotogramas</div>
+            </div>
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm relative overflow-hidden">
+              <div class="h-1.5 w-full absolute top-0 left-0" style="background:${COLORES_EMOCIONES[pv.emo]}"></div>
+              <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Emoción predominante</div>
+              <div class="text-2xl sm:text-3xl font-black text-slate-900 truncate">${pv.emo}</div>
+              <div class="text-xs text-slate-500 font-medium mt-1 truncate">${pv.pct.toFixed(0)} % de fotogramas</div>
+              ${pv.sinN ? `<div class="text-xs font-bold mt-1.5 truncate text-slate-400">Sin contar neutral (${kpis.pctNeutral.toFixed(0)} %)</div>` : ''}
+              ${!pv.sinN && kpis.emocionSinNeutral && kpis.emocionPredominante === 'Neutral' ? `<div class="text-xs font-bold mt-1.5 truncate" style="color:${COLORES_EMOCIONES[kpis.emocionSinNeutral]}">Sin neutral: ${kpis.emocionSinNeutral} · ${kpis.pctSinNeutral.toFixed(0)} %</div>` : ''}
+            </div>
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm relative overflow-hidden">
+              <div class="h-1.5 w-full bg-[#FF6B00] absolute top-0 left-0"></div>
+              <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Cambios de emoción</div>
+              <div class="text-3xl sm:text-4xl font-black text-slate-900 tabular-nums">${kpis.cambiosEmocion}</div>
+              <div class="text-xs text-slate-500 font-medium mt-1 truncate">${kpis.cambiosEmocion > 0 ? `≈ cada ${Math.round((kpis.rostrosCount * pasoSegundos) / kpis.cambiosEmocion)} s` : 'Sin cambios'}</div>
+            </div>
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm relative overflow-hidden col-span-2 sm:col-span-1">
+              <div class="h-1.5 w-full bg-[#9333EA] absolute top-0 left-0"></div>
+              <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Confianza media</div>
+              <div class="text-3xl sm:text-4xl font-black text-slate-900 tabular-nums">${kpis.confianzaMedia.toFixed(0)} %</div>
+              <div class="text-xs text-slate-500 font-medium mt-1 truncate">De la expresión dominante</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-slate-900">Distribución de emoción dominante</h3>
+                <p class="text-xs text-slate-500 font-medium mb-4">% de fotogramas donde cada emoción tuvo el mayor valor</p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
+                  <div class="relative w-44 h-44 shrink-0">
+                    <svg viewBox="-1 -1 2 2" class="w-full h-full -rotate-90">${slices}<circle cx="0" cy="0" r="0.60" fill="#141416" /></svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                      <span class="text-[11px] text-slate-400 font-bold uppercase">Predomina</span>
+                      <span class="text-sm font-black text-slate-900">${pv.emo}</span>
+                      <span class="text-sm text-slate-700 font-mono font-bold">${pv.pct.toFixed(0)} %</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5 w-full sm:w-auto">
+                    ${summary.map(s => `
+                      <div class="flex items-center justify-between gap-3 text-xs sm:text-sm px-2 py-0.5">
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${s.color}"></span><span class="font-bold text-slate-800">${s.emocion}</span></div>
+                        <span class="text-slate-600 font-mono font-bold text-xs">${s.pctFotogramasConRostro.toFixed(0)} %</span>
+                      </div>`).join('')}
+                    ${ocultarNeutral && neutralInfo ? `<div class="flex items-center justify-between gap-3 text-xs px-2 pt-2 mt-1 border-t border-slate-200 text-slate-400"><span>Neutral (oculto)</span><span class="font-mono font-bold">${neutralInfo.pctFotogramasConRostro.toFixed(0)} %</span></div>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 mt-3">Mide la emoción que obtuvo mayor porcentaje en cada fotograma analizado.</div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-slate-900">Presencia media de cada expresión</h3>
+                <p class="text-xs text-slate-500 font-medium mb-4">Porcentaje medio asignado a cada expresión (gane o no en cada fotograma)</p>
+                <div class="space-y-3">
+                  ${[...summary].sort((a, b) => b.probabilidadMedia - a.probabilidadMedia).map(item => `
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${item.color}"></span><span class="font-bold text-slate-900">${item.emocion}</span></div>
+                        <div class="flex items-center gap-3 font-mono text-xs">
+                          <span class="text-slate-400">máx: <strong class="text-slate-700">${item.maximoAlcanzado}%</strong></span>
+                          <span class="font-black text-slate-900">${item.probabilidadMedia.toFixed(1)} %</span>
+                        </div>
+                      </div>
+                      <div class="w-full h-4 bg-slate-100 rounded-lg overflow-hidden">
+                        <div class="h-full rounded-lg" style="width:${Math.max(3, (item.probabilidadMedia / (maxProbMedia * 1.15)) * 100)}%;background:${item.color}"></div>
+                      </div>
+                    </div>`).join('')}
+                </div>
+              </div>
+              <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 mt-3">Una expresión puede manifestar presencia constante sin ser siempre la más alta.</div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-slate-900">Franja cronológica general: emoción dominante</h3>
+                <p class="text-xs text-slate-500 font-medium">Haz clic en cualquier bloque para inspeccionar el fotograma exacto.</p>
+              </div>
+              <div id="timelineHoverInfo" class="text-xs font-mono font-bold bg-[#F0F4F8] px-3 py-1 rounded-lg text-slate-700 border border-slate-200">Pasa el cursor sobre la franja</div>
+            </div>
+            <div class="h-10 w-full rounded-xl overflow-hidden flex bg-slate-200/70 p-0.5 gap-px">
+              ${frames.map((f, idx) => {
+                const hasFace = f.rostro_detectado === 'si' && f.emocion_dominante;
+                const color = hasFace ? COLORES_EMOCIONES[f.emocion_dominante] : '#cbd5e1';
+                return `<div data-idx="${idx}" class="tl-slice flex-1 h-full cursor-pointer hover:opacity-80" style="background:${color}" title="${f.tiempo} - ${hasFace ? f.emocion_dominante : 'Sin rostro'}"></div>`;
+              }).join('')}
+            </div>
+            <div class="flex justify-between text-xs font-mono font-bold text-slate-400 mt-2 px-1">
+              <span>${mmss(tiempoInicio)}</span><span>${mmss((tiempoInicio + tiempoFin) / 2)}</span><span>${mmss(tiempoFin)}</span>
+            </div>
+          </div>
+
+          <div class="bg-[#F0F4F8]/70 border border-slate-200/90 rounded-2xl p-6">
+            <h3 class="text-base font-black text-slate-900 mb-3">Lectura rápida y hallazgos clave</h3>
+            <ul class="space-y-2 text-[15px] text-slate-700 leading-relaxed list-disc list-inside">
+              ${lecturaRapida.map(line => `<li>${line.replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-900 font-black">$1</strong>')}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm">
+            <h3 class="text-base sm:text-lg font-black text-slate-900 mb-4">Tabla comparativa completa por emoción</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-[#F0F4F8]/70 text-slate-700 font-bold">
+                    <th class="py-3 px-4">Emoción</th>
+                    <th class="py-3 px-4 text-right">Fotogramas donde domina</th>
+                    <th class="py-3 px-4 text-right">% con rostro</th>
+                    <th class="py-3 px-4 text-right">Segundos aprox.</th>
+                    <th class="py-3 px-4 text-right">Probabilidad media</th>
+                    <th class="py-3 px-4 text-right">Máximo alcanzado</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${summary.map(r => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:${r.color}"></span><span>${r.emocion}</span></td>
+                      <td class="py-3 px-4 text-right font-mono">${r.fotogramasDominantes}</td>
+                      <td class="py-3 px-4 text-right font-mono font-black">${r.pctFotogramasConRostro.toFixed(1)} %</td>
+                      <td class="py-3 px-4 text-right font-mono">${r.segundosAprox} s</td>
+                      <td class="py-3 px-4 text-right font-mono font-bold">${r.probabilidadMedia.toFixed(1)} %</td>
+                      <td class="py-3 px-4 text-right font-mono font-black">${r.maximoAlcanzado.toFixed(1)} %</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+
+      const hoverEl = document.getElementById('timelineHoverInfo');
+      tabContentArea.querySelectorAll('.tl-slice').forEach(el => {
+        const f = frames[Number(el.dataset.idx)];
+        el.addEventListener('mouseenter', () => {
+          const emo = f.rostro_detectado === 'si' && f.emocion_dominante ? f.emocion_dominante : 'Sin rostro';
+          hoverEl.innerHTML = `${f.tiempo} (${f.segundo.toFixed(1)}s): <strong style="color:${COLORES_EMOCIONES[emo] || '#2563EB'}">${emo}</strong> ${f.confianza_pct ? `(${f.confianza_pct.toFixed(0)}%)` : ''}`;
+        });
+        el.addEventListener('click', () => openFrameModal(f));
+      });
+    }
+
+    // --- TAB 2: EVOLUCIÓN TEMPORAL ---
+    function renderTabEvolucion() {
+      const { frames, momentosIntensos, tiempoInicio, tiempoFin } = currentDataset;
+      const halfWin = Math.floor(evoWindowSize / 2);
+      const smoothed = frames.map((frame, i) => {
+        const slice = frames.slice(Math.max(0, i - halfWin), Math.min(frames.length, i + halfWin + 1));
+        const values = {};
+        for (const emo of EMOCIONES) {
+          let sum = 0, count = 0;
+          for (const item of slice) {
+            const val = item[`${emo}_pct`];
+            if (val !== null && !isNaN(val)) { sum += val; count++; }
+          }
+          values[emo] = count > 0 ? sum / count : 0;
+        }
+        return { segundo: frame.segundo, tiempo: frame.tiempo, rostro_detectado: frame.rostro_detectado, emocion_dominante: frame.emocion_dominante, values };
+      });
+
+      const width = 900, height = 320, pad = { top: 20, right: 30, bottom: 40, left: 45 };
+      const chartW = width - pad.left - pad.right, chartH = height - pad.top - pad.bottom;
+      const minTime = tiempoInicio, maxTime = Math.max(tiempoFin, minTime + 1);
+      const getX = s => pad.left + ((s - minTime) / (maxTime - minTime)) * chartW;
+      const visE = emosVis();
+      let yMax = 100;
+      if (ocultarNeutral) {
+        let m = 0;
+        for (const it of smoothed) for (const e of visE) if (evoActiveEmotions[e] && it.values[e] > m) m = it.values[e];
+        yMax = Math.min(100, Math.max(20, Math.ceil(m / 10) * 10));
+      }
+      const getY = v => pad.top + chartH - (Math.min(yMax, Math.max(0, v)) / yMax) * chartH;
+
+      const svgLines = visE.map(emo => {
+        if (!evoActiveEmotions[emo]) return '';
+        let d = '', isFirst = true;
+        for (const item of smoothed) {
+          if (item.rostro_detectado !== 'si') { isFirst = true; continue; }
+          const x = getX(item.segundo).toFixed(1), y = getY(item.values[emo]).toFixed(1);
+          d += isFirst ? `M ${x} ${y}` : ` L ${x} ${y}`;
+          isFirst = false;
+        }
+        const isNeutral = emo === 'Neutral';
+        return `<path d="${d}" fill="none" stroke="${COLORES_EMOCIONES[emo]}" stroke-width="${isNeutral ? 1.8 : 2.5}" ${isNeutral ? 'stroke-dasharray="4 3"' : ''} stroke-linecap="round" stroke-linejoin="round" />`;
+      }).join('');
+
+      const peak = momentosIntensos[0];
+
+      tabContentArea.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold text-slate-700 mr-2 uppercase tracking-wider">Mostrar:</span>
+              ${emosVis().map(emo => {
+                const active = evoActiveEmotions[emo];
+                return `<button type="button" data-emo="${emo}" class="emo-toggle inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${active ? 'bg-[#F0F4F8] text-slate-900 border border-slate-300' : 'bg-white text-slate-400 border border-slate-200 line-through opacity-50'}">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${COLORES_EMOCIONES[emo]}"></span><span>${emo}</span></button>`;
+              }).join('')}
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Suavizado:</span>
+              <div class="inline-flex bg-[#F0F4F8] rounded-xl p-1 border border-slate-200">
+                ${[1, 3, 5, 7].map(w => `<button type="button" data-win="${w}" class="win-btn px-3 py-1 text-xs font-bold rounded-lg cursor-pointer ${evoWindowSize === w ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">${w === 1 ? 'Crudo' : `${w} f`}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-slate-900">Evolución continua de las ${ocultarNeutral ? '6 expresiones (sin neutral)' : '7 expresiones'}</h3>
+                <p class="text-xs text-slate-500 font-medium">Promedio móvil (${evoWindowSize} fotogramas). Trazo punteado para Neutral.</p>
+              </div>
+              ${peak ? `<div class="inline-flex items-center gap-2 px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#FF6B00]"></span><span>Pico máximo: <strong>${peak.emocion}</strong> (${peak.intensidad}%) en <span class="font-mono">${peak.tiempo}</span></span></div>` : ''}
+            </div>
+
+            <div class="w-full overflow-hidden">
+              <svg id="evoSvg" viewBox="0 0 ${width} ${height}" class="w-full h-auto select-none">
+                ${[0, 0.25, 0.5, 0.75, 1].map(fr => {
+                  const lvl = Math.round(fr * yMax), y = getY(lvl);
+                  return `<line x1="${pad.left}" y1="${y}" x2="${pad.left + chartW}" y2="${y}" stroke="#2C2C32" stroke-width="1" ${lvl === 50 ? 'stroke-dasharray="3 3"' : ''} />
+                          <text x="${pad.left - 8}" y="${y + 3.5}" text-anchor="end" class="text-[10px] font-mono fill-slate-400">${lvl}%</text>`;
+                }).join('')}
+                ${[0, 0.25, 0.5, 0.75, 1].map(p => {
+                  const s = minTime + p * (maxTime - minTime), x = getX(s);
+                  return `<line x1="${x}" y1="${pad.top + chartH}" x2="${x}" y2="${pad.top + chartH + 5}" stroke="#3A3A42" />
+                          <text x="${x}" y="${pad.top + chartH + 18}" text-anchor="middle" class="text-[10px] font-mono fill-slate-400">${mmss(s)}</text>`;
+                }).join('')}
+                ${svgLines}
+                ${peak ? `<circle cx="${getX(peak.segundo)}" cy="${getY(peak.intensidad)}" r="5" fill="${COLORES_EMOCIONES[peak.emocion]}" stroke="#141416" stroke-width="2" />` : ''}
+                <line id="evoCrosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + chartH}" stroke="#A1A1AA" stroke-width="1.2" stroke-dasharray="2 2" class="hidden" />
+              </svg>
+            </div>
+
+            <div id="evoHoverBar" class="mt-3 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-500">
+              Pasa el cursor sobre la gráfica para ver los valores exactos en cada segundo.
+            </div>
+          </div>
+        </div>`;
+
+      tabContentArea.querySelectorAll('.emo-toggle').forEach(btn => {
+        btn.addEventListener('click', () => { evoActiveEmotions[btn.dataset.emo] = !evoActiveEmotions[btn.dataset.emo]; renderTabEvolucion(); });
+      });
+      tabContentArea.querySelectorAll('.win-btn').forEach(btn => {
+        btn.addEventListener('click', () => { evoWindowSize = Number(btn.dataset.win); renderTabEvolucion(); });
+      });
+
+      const evoSvg = document.getElementById('evoSvg');
+      const crosshair = document.getElementById('evoCrosshair');
+      const hoverBar = document.getElementById('evoHoverBar');
+      evoSvg.addEventListener('mousemove', (e) => {
+        const rect = evoSvg.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * width - pad.left;
+        if (relX >= 0 && relX <= chartW) {
+          const idx = Math.min(smoothed.length - 1, Math.max(0, Math.round((relX / chartW) * (smoothed.length - 1))));
+          const item = smoothed[idx];
+          const x = getX(item.segundo);
+          crosshair.setAttribute('x1', x); crosshair.setAttribute('x2', x); crosshair.classList.remove('hidden');
+          hoverBar.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-mono"><strong class="text-slate-900">${item.tiempo}</strong> (${item.segundo.toFixed(1)}s) · Dominante: <strong style="color:${COLORES_EMOCIONES[item.emocion_dominante] || '#52525B'}">${item.emocion_dominante || 'Sin rostro'}</strong></div>
+            <div class="flex flex-wrap gap-2.5">${EMOCIONES.map(emo => `<span class="font-mono text-[11px]"><span class="inline-block w-1.5 h-1.5 rounded-full mr-1" style="background:${COLORES_EMOCIONES[emo]}"></span>${emo}: <strong>${item.values[emo].toFixed(1)}%</strong></span>`).join('')}</div>
+          </div>`;
+        }
+      });
+      evoSvg.addEventListener('mouseleave', () => crosshair.classList.add('hidden'));
+    }
+
+    // --- TAB 3: TRAMO A TRAMO ---
+    function renderTabTramos() {
+      const recomputed = processDataset(currentDataset.frames, currentDataset.filename, tramosInterval);
+      const tramos = recomputed.tramos;
+      const maxVal = ocultarNeutral ? Math.max(...tramos.flatMap(tr => emosVis().map(e => tr.medias[e] || 0)), 15) : Math.max(...tramos.flatMap(tr => Object.values(tr.medias)), 50);
+
+      tabContentArea.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-slate-900">Análisis seccionado por tramos temporales</h3>
+              <p class="text-xs text-slate-500 font-medium mt-0.5">Compara cómo cambia el carácter emocional del discurso a lo largo de bloques temporales.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Duración de tramo:</span>
+              <div class="inline-flex bg-[#F0F4F8] rounded-xl p-1 border border-slate-200">
+                ${[10, 15, 20, 30, 60].map(sec => `<button type="button" data-sec="${sec}" class="tramo-btn px-3 py-1 text-xs font-bold rounded-lg cursor-pointer ${tramosInterval === sec ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">${sec}s</button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+              <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">Mapa de calor: % medio de cada expresión</h4>
+              <p class="text-xs text-slate-500 mb-3">Valor promedio asignado a cada emoción durante ese tramo.</p>
+              <div class="overflow-x-auto pb-1">
+                <table class="w-full text-xs border-collapse">
+                  <thead><tr>
+                    <th class="p-1.5 text-left text-slate-400 font-medium border-b border-slate-200 bg-slate-50/50">Emoción</th>
+                    ${tramos.map(tr => `<th class="p-1.5 text-center text-slate-600 font-mono font-medium border-b border-slate-200 bg-slate-50/50">${tr.etiqueta}</th>`).join('')}
+                  </tr></thead>
+                  <tbody>
+                    ${emosVis().map(emo => `
+                      <tr class="border-b border-slate-100">
+                        <td class="p-1.5 font-medium text-slate-800 whitespace-nowrap flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${COLORES_EMOCIONES[emo]}"></span><span>${emo}</span></td>
+                        ${tramos.map(tr => {
+                          const val = tr.medias[emo] || 0;
+                          const intensity = Math.min(1, val / maxVal);
+                          const bgR = Math.round(27 + intensity * 10), bgG = Math.round(27 + intensity * 72), bgB = Math.round(31 + intensity * 204);
+                          return `<td class="p-1.5 text-center font-mono font-semibold" style="background:rgb(${bgR},${bgG},${bgB});color:${intensity > 0.3 ? '#fff' : '#D4D4D8'}">${val.toFixed(0)}</td>`;
+                        }).join('')}
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+              <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">Barras apiladas: dominancia por tramo</h4>
+              <p class="text-xs text-slate-500 mb-3">${ocultarNeutral ? 'Proporción entre las emociones expresivas, sin contar neutral (cada barra suma 100%).' : 'Proporción en que dominó cada emoción (cada barra suma 100%).'}</p>
+              <div class="h-56 flex items-end gap-1.5 pt-3 px-1 border-b border-slate-200">
+                ${tramos.map(tr => `
+                  <div class="flex-1 flex flex-col items-center h-full justify-end">
+                    <div class="w-full max-w-[32px] h-full flex flex-col-reverse rounded-t-sm overflow-hidden bg-slate-100">
+                      ${tr.totalConRostro > 0 ? (() => { const vis = emosVis(); const tot = ocultarNeutral ? Math.max(1, vis.reduce((a, e) => a + (tr.dominancia[e] || 0), 0)) : 100; return vis.map(emo => tr.dominancia[emo] > 0 ? `<div style="height:${(tr.dominancia[emo] / tot * 100).toFixed(1)}%;background:${COLORES_EMOCIONES[emo]}" title="${emo}: ${tr.dominancia[emo]}%"></div>` : '').join(''); })() : ''}
+                    </div>
+                    <span class="text-[9.5px] font-mono text-slate-500 mt-1.5 truncate w-full text-center">${tr.etiqueta}</span>
+                  </div>`).join('')}
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2 mt-3 text-[10.5px]">
+                ${emosVis().map(emo => `<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:${COLORES_EMOCIONES[emo]}"></span>${emo}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      tabContentArea.querySelectorAll('.tramo-btn').forEach(btn => {
+        btn.addEventListener('click', () => { tramosInterval = Number(btn.dataset.sec); renderTabTramos(); });
+      });
+    }
+
+    // --- TAB 4: GALERÍA ---
+    function renderTabGaleria() {
+      const { galeriaPicos } = currentDataset;
+      tabContentArea.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex items-center justify-between">
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-slate-900">Galería de fotogramas representativos (Picos por emoción)</h3>
+              <p class="text-xs text-slate-500 font-medium mt-0.5">El fotograma exacto donde se detectó la máxima intensidad para cada expresión.</p>
+            </div>
+            <div class="text-xs text-slate-600 font-bold bg-[#F0F4F8] border border-slate-200 px-3 py-1.5 rounded-xl hidden sm:block">Borde de color = Emoción analizada</div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${EMOCIONES.map(emo => {
+              const frame = galeriaPicos[emo];
+              const color = COLORES_EMOCIONES[emo];
+              const val = frame ? frame[`${emo}_pct`] : 0;
+              const pct = val !== null && !isNaN(val) ? val : 0;
+              const desc = DESCRIPCIONES_EMOCIONES[emo];
+              return `
+                <div data-emo="${emo}" class="gal-card group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between" style="border:3px solid ${color}">
+                  <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden flex items-center justify-center">
+                    ${frame?.imageUrl
+                      ? `<img src="${frame.imageUrl}" alt="Pico ${emo}" class="w-full h-full object-cover" />`
+                      : `<div class="w-full h-full flex flex-col items-center justify-center p-3 text-center text-slate-300 text-xs font-mono">${escapeHtml(frame?.filename || frame?.tiempo || '')}</div>`}
+                    <div class="absolute top-2 left-2 bg-black/75 text-white text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold">${frame?.tiempo || '0:00'} (${frame?.segundo.toFixed(1)}s)</div>
+                    <div class="absolute top-2 right-2 text-white text-[11px] font-bold px-2 py-0.5 rounded" style="background:${color}">${pct.toFixed(0)} %</div>
+                  </div>
+                  <div class="p-3 bg-white">
+                    <div class="flex items-center justify-between mb-1">
+                      <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${color}"></span>${emo}</h4>
+                      <span class="text-xs font-mono font-bold text-slate-700">${pct.toFixed(1)} %</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">${desc.significado}</p>
+                    <div class="pt-2 border-t border-slate-100 mt-2 text-[10px] text-slate-400 truncate">${desc.accionFacial}</div>
+                  </div>
+                </div>`;
+            }).join('')}
+            <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl p-4 flex flex-col justify-center items-center text-center">
+              <h4 class="text-xs font-bold text-slate-800 mb-1">Lectura de la galería</h4>
+              <p class="text-[11px] text-slate-500 leading-relaxed">Si el porcentaje de una emoción es muy bajo (&lt; 15%), el modelo casi no la vio en el video: ese fotograma es solo el «menos improbable».</p>
+            </div>
+          </div>
+        </div>`;
+
+      tabContentArea.querySelectorAll('.gal-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const f = galeriaPicos[card.dataset.emo];
+          if (f) openFrameModal(f);
+        });
+      });
+    }
+
+    // --- TAB 5: EPISODIOS ---
+    function renderTabEpisodios() {
+      const { momentosIntensos, episodios, frames } = currentDataset;
+      const maxInt = Math.max(...momentosIntensos.map(m => m.intensidad), 10);
+      const maxDur = Math.max(...episodios.map(e => e.duracionSegundos), 5);
+
+      tabContentArea.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm">
+            <h3 class="text-base sm:text-lg font-black text-slate-900 mb-1">Los 10 momentos de mayor intensidad (sin contar Neutral)</h3>
+            <p class="text-xs text-slate-500 mb-4">Los instantes más expresivos detectados en el video.</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead><tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold"><th class="py-2 px-2.5">#</th><th class="py-2 px-2.5">Tiempo</th><th class="py-2 px-2.5">Emoción</th><th class="py-2 px-2.5 w-60">Intensidad (%)</th><th class="py-2 px-2.5 text-right">Acción</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${momentosIntensos.map((m, i) => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-2 px-2.5 font-mono text-slate-400 font-bold">#${i + 1}</td>
+                      <td class="py-2 px-2.5 font-mono font-semibold">${m.tiempo} (${m.segundo.toFixed(1)}s)</td>
+                      <td class="py-2 px-2.5 font-semibold"><span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${COLORES_EMOCIONES[m.emocion]}"></span>${m.emocion}</td>
+                      <td class="py-2 px-2.5"><div class="flex items-center gap-2"><div class="flex-1 h-3 bg-slate-100 rounded-md overflow-hidden"><div class="h-full" style="width:${Math.max(5, (m.intensidad / maxInt) * 100)}%;background:${COLORES_EMOCIONES[m.emocion]}"></div></div><span class="font-mono font-bold w-10 text-right">${m.intensidad.toFixed(1)}%</span></div></td>
+                      <td class="py-2 px-2.5 text-right"><button type="button" data-sec="${m.segundo}" class="inspect-sec-btn px-2 py-0.5 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 rounded cursor-pointer">Ver</button></td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm">
+            <h3 class="text-base sm:text-lg font-black text-slate-900 mb-1">Episodios continuos más largos (distintos de Neutral)</h3>
+            <p class="text-xs text-slate-500 mb-4">Tramos consecutivos donde una emoción se mantuvo dominante.</p>
+            ${episodios.length > 0 ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead><tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold"><th class="py-2 px-2.5">Emoción</th><th class="py-2 px-2.5">Desde</th><th class="py-2 px-2.5">Hasta</th><th class="py-2 px-2.5 w-60">Duración</th><th class="py-2 px-2.5 text-right">Acción</th></tr></thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${episodios.map(ep => `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-2.5 font-semibold"><span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${COLORES_EMOCIONES[ep.emocion]}"></span>${ep.emocion}</td>
+                        <td class="py-2 px-2.5 font-mono">${ep.desde}</td>
+                        <td class="py-2 px-2.5 font-mono">${ep.hasta}</td>
+                        <td class="py-2 px-2.5"><div class="flex items-center gap-2"><div class="flex-1 h-3 bg-slate-100 rounded-md overflow-hidden"><div class="h-full" style="width:${Math.max(6, (ep.duracionSegundos / maxDur) * 100)}%;background:${COLORES_EMOCIONES[ep.emocion]}"></div></div><span class="font-mono font-bold w-10 text-right">${ep.duracionSegundos}s</span></div></td>
+                        <td class="py-2 px-2.5 text-right"><button type="button" data-sec="${ep.iniSegundo}" class="inspect-sec-btn px-2 py-0.5 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 rounded cursor-pointer">Ver</button></td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>` : `<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-lg">No se identificaron episodios continuos no-neutrales.</div>`}
+          </div>
+        </div>`;
+
+      tabContentArea.querySelectorAll('.inspect-sec-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sec = Number(btn.dataset.sec);
+          const found = frames.find(f => Math.abs(f.segundo - sec) < 0.6);
+          if (found) openFrameModal(found);
+        });
+      });
+    }
+
+    // --- TAB 6: CAMBIOS Y MINUTO A MINUTO ---
+    function renderTabCambios() {
+      const { matrizTotales, kpis, minutoAMinuto } = currentDataset;
+      let maxTrans = 1;
+      for (const de of emosVis()) for (const a of emosVis()) if (de !== a && matrizTotales[de][a] > maxTrans) maxTrans = matrizTotales[de][a];
+
+      tabContentArea.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm">
+            <h3 class="text-base sm:text-lg font-black text-slate-900 mb-1">Matriz de transición (${kpis.cambiosEmocion} cambios de emoción dominante)</h3>
+            <p class="text-xs text-slate-500 mb-4">Fila: «venía de...» → Columna: «pasa a...»</p>
+            ${kpis.cambiosEmocion === 0 ? `<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-lg">La emoción dominante no cambió en toda la sesión.</div>` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs border-collapse min-w-[500px]">
+                  <thead><tr>
+                    <th class="p-1.5 text-left text-slate-400 border-b border-slate-200 bg-slate-50/50">venía de...</th>
+                    ${emosVis().map(col => `<th class="p-1.5 text-center border-b border-slate-200 bg-slate-50/50">${col}</th>`).join('')}
+                  </tr></thead>
+                  <tbody>
+                    ${emosVis().map(row => `
+                      <tr class="border-b border-slate-100">
+                        <td class="p-1.5 font-semibold text-slate-800 whitespace-nowrap"><span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5" style="background:${COLORES_EMOCIONES[row]}"></span>${row}</td>
+                        ${emosVis().map(col => {
+                          if (row === col) return `<td class="p-2 text-center bg-slate-50 text-slate-300 font-mono">–</td>`;
+                          const count = matrizTotales[row][col] || 0;
+                          const intensity = Math.min(1, count / maxTrans);
+                          const bgR = Math.round(27 + intensity * 10), bgG = Math.round(27 + intensity * 72), bgB = Math.round(31 + intensity * 204);
+                          return `<td class="p-2 text-center font-mono font-bold" style="background:${count > 0 ? `rgb(${bgR},${bgG},${bgB})` : '#141416'};color:${count > 0 ? '#fff' : '#52525B'}">${count}</td>`;
+                        }).join('')}
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>`}
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">Resumen minuto a minuto</h3>
+            <p class="text-xs text-slate-500 mb-3">Comportamiento resumido en bloques de 60 segundos.</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead><tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold"><th class="py-2 px-2.5">Minuto</th><th class="py-2 px-2.5">Emoción dominante</th><th class="py-2 px-2.5 w-60">% de ese minuto</th><th class="py-2 px-2.5 text-right">Fotogramas con rostro</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${minutoAMinuto.map(item => {
+                    const color = item.emocionDominante.includes('sin rostro') ? '#94a3b8' : (COLORES_EMOCIONES[item.emocionDominante] || '#1E2761');
+                    return `<tr class="hover:bg-slate-50">
+                      <td class="py-2 px-2.5 font-mono font-bold">${item.minuto}</td>
+                      <td class="py-2 px-2.5 font-semibold"><span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${color}"></span>${item.emocionDominante}</td>
+                      <td class="py-2 px-2.5">${item.pctMinuto !== null ? `<div class="flex items-center gap-2"><div class="flex-1 h-3 bg-slate-100 rounded-md overflow-hidden"><div class="h-full" style="width:${item.pctMinuto}%;background:${color}"></div></div><span class="font-mono font-bold w-10 text-right">${item.pctMinuto}%</span></div>` : '–'}</td>
+                      <td class="py-2 px-2.5 text-right font-mono text-slate-600">${item.fotogramasConRostroTexto}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // --- TAB 7: CALIDAD Y FIABILIDAD ---
+    function renderTabCalidad() {
+      const { calidad, tramos, kpis } = currentDataset;
+      const maxBin = Math.max(...calidad.histogramaConfianza.map(b => b.count), 1);
+
+      tabContentArea.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm">
+              <h3 class="text-base sm:text-lg font-black text-slate-900">Confianza de la emoción dominante</h3>
+              <p class="text-xs text-slate-500 mb-4">Distribución del nivel de certidumbre por fotograma.</p>
+              <div class="h-48 relative flex items-end gap-1 pt-5 pb-1 px-1 border-b border-slate-200">
+                <div class="absolute top-0 bottom-1 border-r-2 border-dashed border-[#D55E00]" style="left:50%"><span class="text-[9px] font-bold text-[#D55E00] font-mono ml-1">50%</span></div>
+                ${calidad.histogramaConfianza.map(bin => `
+                  <div class="flex-1 flex flex-col items-center h-full justify-end">
+                    <div style="height:${Math.max(3, (bin.count / maxBin) * 100)}%" class="w-full bg-[#1E2761] hover:bg-[#0072B2] rounded-t-sm" title="${bin.rango}: ${bin.count} fotogramas (${bin.pct}%)"></div>
+                    <span class="text-[8.5px] font-mono text-slate-400 mt-1 truncate">${bin.rango.split('–')[0]}</span>
+                  </div>`).join('')}
+              </div>
+              <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2 bg-slate-50 rounded-lg border border-slate-100"><span class="text-slate-400 block text-[10.5px]">Confianza media</span><strong class="font-mono text-[#1E2761] text-sm">${calidad.confianzaMedia.toFixed(0)} %</strong></div>
+                <div class="p-2 bg-slate-50 rounded-lg border border-slate-100"><span class="text-slate-400 block text-[10.5px]">&lt; 50% confianza</span><strong class="font-mono text-slate-700 text-sm">${calidad.bajaConfianzaPct.toFixed(0)} %</strong></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm">
+              <h3 class="text-base sm:text-lg font-black text-slate-900">Cobertura de rostro por tramo</h3>
+              <p class="text-xs text-slate-500 mb-4">Porcentaje de fotogramas donde se detectó un rostro nítido.</p>
+              <div class="h-48 flex items-end gap-1.5 pt-5 pb-1 px-1 border-b border-slate-200">
+                ${tramos.map(tr => `
+                  <div class="flex-1 flex flex-col items-center h-full justify-end">
+                    <div style="height:${Math.max(4, tr.coberturaPct)}%" class="w-full rounded-t-sm ${tr.coberturaPct < 60 ? 'bg-amber-400' : 'bg-[#56B4E9]'}" title="${tr.etiqueta}: ${tr.coberturaPct}%"></div>
+                    <span class="text-[9px] font-mono text-slate-500 mt-1 truncate w-full text-center">${tr.etiqueta}</span>
+                  </div>`).join('')}
+              </div>
+              <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2 bg-slate-50 rounded-lg border border-slate-100"><span class="text-slate-400 block text-[10.5px]">Cobertura global</span><strong class="font-mono text-[#1E2761] text-sm">${kpis.pctRostro.toFixed(0)} %</strong></div>
+                <div class="p-2 bg-slate-50 rounded-lg border border-slate-100"><span class="text-slate-400 block text-[10.5px]">Sin rostro</span><strong class="font-mono text-slate-700 text-sm">${kpis.totalFrames - kpis.rostrosCount} f</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <h3 class="text-xs font-bold text-[#1E2761] uppercase tracking-wider mb-2">Lectura metodológica responsable</h3>
+            <p class="text-xs text-slate-600 mb-4">Los modelos estiman configuraciones y movimientos faciales según el sistema FACS de Paul Ekman, no estados emocionales internos subjetivos.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div class="p-3.5 rounded-lg bg-emerald-50/60 border border-emerald-200">
+                <h4 class="font-bold text-emerald-900 mb-1.5">✔ Lo que el modelo SÍ puede</h4>
+                <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                  <li>Estimar la configuración muscular (cejas, boca, comisuras).</li>
+                  <li>Describir y ordenar evidencia cronológica observable.</li>
+                  <li>Señalar momentos clave para revisión humana.</li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-lg bg-amber-50/60 border border-amber-200">
+                <h4 class="font-bold text-amber-900 mb-1.5">✖ Lo que el modelo NO puede</h4>
+                <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                  <li>Conocer lo que la persona siente internamente.</li>
+                  <li>Diagnosticar personas ni evaluar idoneidad laboral.</li>
+                  <li>Detectar mentiras o intenciones encubiertas.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // MODAL DE FOTOGRAMA
+    // =========================================================================
+    function openFrameModal(frame) {
+      const color = frame.emocion_dominante ? COLORES_EMOCIONES[frame.emocion_dominante] : '#8C8C8C';
+      const desc = frame.emocion_dominante ? DESCRIPCIONES_EMOCIONES[frame.emocion_dominante] : null;
+      frameModalContent.innerHTML = `
+        <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2.5 text-xs font-mono text-slate-600">
+            <span class="bg-slate-100 px-2 py-0.5 rounded">${frame.tiempo} (${frame.segundo.toFixed(1)}s)</span>
+            ${frame.filename ? `<span class="text-slate-400 hidden sm:inline">${escapeHtml(frame.filename)}</span>` : ''}
+          </div>
+          <button id="btnCloseModalTop" type="button" class="px-2 py-1 rounded-lg text-slate-500 hover:bg-slate-100 font-bold cursor-pointer">✕</button>
+        </div>
+        <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="flex flex-col items-center">
+            <div class="w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-900 flex items-center justify-center relative" style="border:2.5px solid ${color}">
+              ${frame.imageUrl
+                ? `<img src="${frame.imageUrl}" alt="Fotograma ${frame.tiempo}" class="w-full h-full object-cover" />`
+                : `<span class="text-xs font-mono text-slate-300">${escapeHtml(frame.filename || frame.tiempo)}</span>`}
+              <div class="absolute top-2 right-2 text-white text-[11px] font-bold px-2 py-0.5 rounded" style="background:${color}">${frame.emocion_dominante || 'Sin rostro'}</div>
+            </div>
+            ${desc ? `<div class="mt-2.5 text-center text-xs text-slate-500">${desc.significado}</div>` : ''}
+          </div>
+          <div class="flex flex-col justify-between">
+            <div>
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Distribución facial de 7 emociones</h4>
+              <div class="space-y-1.5">
+                ${EMOCIONES.map(emo => {
+                  const val = frame[`${emo}_pct`];
+                  const pct = val !== null && !isNaN(val) ? val : 0;
+                  return `<div>
+                    <div class="flex justify-between text-xs"><span class="${frame.emocion_dominante === emo ? 'font-bold text-slate-900' : 'text-slate-600'}">${emo}</span><span class="font-mono">${pct.toFixed(1)} %</span></div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:${COLORES_EMOCIONES[emo]}"></div></div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 mt-3 text-[10px] text-slate-400">${desc ? desc.accionFacial : 'Sin detección frontal de rostro.'}</div>
+          </div>
+        </div>
+        <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+          <button id="btnCloseModalBottom" type="button" class="px-3.5 py-1 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 cursor-pointer">Cerrar</button>
+        </div>`;
+      frameModal.classList.remove('hidden');
+      document.getElementById('btnCloseModalTop').onclick = () => frameModal.classList.add('hidden');
+      document.getElementById('btnCloseModalBottom').onclick = () => frameModal.classList.add('hidden');
+    }
+
+    frameModal.addEventListener('click', (e) => {
+      if (e.target === frameModal) frameModal.classList.add('hidden');
+    });
+
+    // Inicializar píldoras del catálogo al cargar
+  </script>
+</body>
+</html>
